@@ -1,0 +1,216 @@
+import { createContext, useContext, useState } from "react";
+
+
+const CartContext = createContext();
+
+
+
+export function CartProvider({children}) {
+
+
+    const [cart, setCart] = useState([]);
+
+
+
+    const addToCart = (product) => {
+
+
+        const exist = cart.find(
+            item => item.id === product.id
+        );
+
+
+        if(exist){
+
+
+            setCart(
+
+                cart.map(item =>
+
+                    item.id === product.id
+
+                    ?
+
+                    {
+                        ...item,
+                        quantity:item.quantity + 1
+                    }
+
+                    :
+
+                    item
+
+                )
+
+            );
+
+
+        }else{
+
+
+            setCart([
+
+                ...cart,
+
+                {
+                    ...product,
+                    quantity:1
+                }
+
+            ]);
+
+
+        }
+
+
+    };
+
+
+
+
+
+    const removeFromCart = (id)=>{
+
+
+        setCart(
+
+            cart.filter(
+                item => item.id !== id
+            )
+
+        );
+
+
+    };
+
+
+
+
+
+    const updateQuantity = (id, quantity)=>{
+
+
+        if(quantity < 1){
+            quantity = 1;
+        }
+
+
+        setCart(
+
+            cart.map(item =>
+
+                item.id === id
+
+                ?
+
+                {
+                    ...item,
+                    quantity
+                }
+
+                :
+
+                item
+
+            )
+
+        );
+
+
+    };
+
+
+
+
+
+    const clearCart = ()=>{
+
+        setCart([]);
+
+    };
+
+
+
+
+
+
+
+    const total = cart.reduce(
+
+        (sum,item)=>
+
+            sum + item.price * item.quantity
+
+        ,
+
+        0
+
+    );
+
+
+
+
+
+    // nombre total d'articles
+
+    const cartCount = cart.reduce(
+
+        (sum,item)=>
+
+            sum + item.quantity
+
+        ,
+
+        0
+
+    );
+
+
+
+
+
+
+    return (
+
+        <CartContext.Provider
+
+        value={{
+
+            cart,
+
+            addToCart,
+
+            removeFromCart,
+
+            updateQuantity,
+
+            clearCart,
+
+            total,
+
+            cartCount
+
+        }}
+
+        >
+
+            {children}
+
+
+        </CartContext.Provider>
+
+    );
+
+
+}
+
+
+
+
+
+
+export function useCart(){
+
+    return useContext(CartContext);
+
+}

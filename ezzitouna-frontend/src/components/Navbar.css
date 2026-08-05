@@ -1,0 +1,87 @@
+.navbar-custom{
+
+    padding:15px 0;
+
+    transition:.3s;
+
+}
+
+.navbar-logo{
+
+    width:55px;
+
+    height:55px;
+
+    object-fit:contain;
+
+}
+
+.nav-link{
+
+    color:white !important;
+
+    font-weight:500;
+
+    margin-left:12px;
+
+    transition:.3s;
+
+    border-radius:8px;
+
+    padding:8px 14px !important;
+
+}
+
+.nav-link:hover{
+
+    background:rgba(255,255,255,.15);
+
+    color:#ffd43b !important;
+
+}
+
+.nav-link.active{
+
+    background:white;
+
+    color:#198754 !important;
+
+    font-weight:600;
+
+}
+
+.cart-badge{
+
+    position:absolute;
+
+    top:0;
+
+    right:-6px;
+
+    width:20px;
+
+    height:20px;
+
+    border-radius:50%;
+
+    background:#dc3545;
+
+    color:white;
+
+    font-size:12px;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+}
+
+.btn-warning{
+
+    border-radius:25px;
+
+    padding:9px 18px;
+
+}
