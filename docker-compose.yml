@@ -1,0 +1,58 @@
+# Lance tout le projet avec une seule commande :
+#   docker compose up --build
+# Site : http://localhost:8080   API : http://localhost:8081   Swagger : http://localhost:8081/swagger-ui.html
+#
+# Les mots de passe se mettent dans un fichier .env à côté de ce fichier
+# (voir .env.example). Ne jamais mettre le fichier .env sur GitHub.
+
+services:
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ezzitouna_db
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Definissez DB_PASSWORD dans le fichier .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-postgres} -d ezzitouna_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./ezzitouna-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/ezzitouna_db
+      DB_USERNAME: ${DB_USERNAME:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Definissez JWT_SECRET dans le fichier .env}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+    volumes:
+      - images:/app/images
+    ports:
+      - "8081:8081"
+
+  frontend:
+    build:
+      context: ./ezzitouna-frontend
+      args:
+        VITE_API_URL: ${API_URL:-http://localhost:8081}
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+volumes:
+  db-data:
+  images:
