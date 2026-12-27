@@ -1,6 +1,313 @@
+/* =========================================================
+   EZZITOUNA — SYSTÈME DE DESIGN "Premium nature"
+   Olivier, chaux de Sidi Bou Saïd, or de l'huile.
+========================================================= */
+
+:root{
+  /* Couleurs */
+  --olive-night: #1E2A17;   /* fonds sombres, titres            */
+  --olive:       #4F6332;   /* action principale                */
+  --olive-deep:  #3D4E26;   /* survol                           */
+  --olive-tint:  #E5E9D6;   /* fonds doux, sélection            */
+  --sage:        #A9B596;   /* bordures, éléments discrets      */
+  --lin:         #F1EEE2;   /* fond de page                     */
+  --chaux:       #FBFAF6;   /* surfaces (cartes, panneaux)      */
+  --gold:        #B08A26;   /* prix, accents, focus             */
+  --gold-light:  #E2C46A;
+  --sky:         #2E6187;   /* liens, informations              */
+  --ink:         #23281C;   /* texte                            */
+  --muted:       #6D7262;   /* texte secondaire                 */
+  --line:        #DEDBCB;   /* séparateurs                      */
+  --danger:      #A8402F;
+
+  /* Typographie */
+  --font-display: "Marcellus", "Times New Roman", serif;
+  --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-arabic: "Reem Kufi", "Manrope", sans-serif;
+
+  /* Formes */
+  --radius-s: 10px;
+  --radius-m: 14px;
+  --radius-l: 22px;
+  --arch: 999px 999px 18px 18px;   /* arc des portes tunisiennes */
+  --shadow: 0 1px 2px rgba(30, 42, 23, .06), 0 8px 24px rgba(30, 42, 23, .07);
+  --shadow-lift: 0 2px 4px rgba(30, 42, 23, .08), 0 18px 40px rgba(30, 42, 23, .14);
+
+  /* Compatibilité avec les anciennes variables */
+  --ez-green: var(--olive);
+  --ez-green-dark: var(--olive-night);
+  --ez-green-light: var(--olive-tint);
+  --ez-gold: var(--gold);
+  --ez-text: var(--ink);
+  --ez-muted: var(--muted);
+  --ez-radius: var(--radius-l);
+  --ez-shadow: var(--shadow);
+  --ez-shadow-hover: var(--shadow-lift);
+
+  /* Bootstrap : "success" devient l'olive de la marque */
+  --bs-success: #4F6332;
+  --bs-success-rgb: 79, 99, 50;
+  --bs-success-text-emphasis: #3D4E26;
+  --bs-success-bg-subtle: #E5E9D6;
+  --bs-success-border-subtle: #C9D1B2;
+  --bs-primary: #2E6187;
+  --bs-primary-rgb: 46, 97, 135;
+  --bs-link-color: #2E6187;
+  --bs-link-color-rgb: 46, 97, 135;
+  --bs-link-hover-color: #1E2A17;
+  --bs-body-font-family: var(--font-body);
+  --bs-body-color: #23281C;
+  --bs-body-bg: #F1EEE2;
+  --bs-border-color: #DEDBCB;
+  --bs-border-radius: 10px;
+}
+
+html{
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior: auto; }
+  *, *::before, *::after{
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+
 body{
-  margin:0;
-  padding:0;
-  font-family: Arial, Helvetica, sans-serif;
-  background:#f5f5f5;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  background: var(--lin);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, .display-font{
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: .01em;
+  color: var(--olive-night);
+  line-height: 1.15;
+}
+
+h4, h5, h6{
+  font-family: var(--font-body);
+  font-weight: 700;
+  color: var(--olive-night);
+}
+
+a{
+  color: var(--sky);
+}
+
+::selection{
+  background: var(--gold-light);
+  color: var(--olive-night);
+}
+
+:focus-visible{
+  outline: 3px solid var(--gold-light);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar{ width: 10px; height: 10px; }
+::-webkit-scrollbar-track{ background: var(--lin); }
+::-webkit-scrollbar-thumb{ background: var(--sage); border-radius: 10px; border: 2px solid var(--lin); }
+
+/* ---------------------------------------------------------
+   Bootstrap aux couleurs de la marque
+--------------------------------------------------------- */
+
+.btn{
+  --bs-btn-font-weight: 600;
+  --bs-btn-border-radius: var(--radius-m);
+  --bs-btn-padding-x: 1.1rem;
+  transition: background-color .15s, border-color .15s, color .15s, transform .1s;
+}
+
+.btn:active{ transform: translateY(1px); }
+
+.btn-success{
+  --bs-btn-bg: var(--olive);
+  --bs-btn-border-color: var(--olive);
+  --bs-btn-hover-bg: var(--olive-deep);
+  --bs-btn-hover-border-color: var(--olive-deep);
+  --bs-btn-active-bg: var(--olive-night);
+  --bs-btn-active-border-color: var(--olive-night);
+  --bs-btn-disabled-bg: var(--olive);
+  --bs-btn-disabled-border-color: var(--olive);
+  --bs-btn-focus-shadow-rgb: 79, 99, 50;
+}
+
+.btn-outline-success{
+  --bs-btn-color: var(--olive);
+  --bs-btn-border-color: var(--olive);
+  --bs-btn-hover-bg: var(--olive);
+  --bs-btn-hover-border-color: var(--olive);
+  --bs-btn-active-bg: var(--olive-deep);
+  --bs-btn-active-border-color: var(--olive-deep);
+}
+
+.btn-warning{
+  --bs-btn-bg: var(--gold-light);
+  --bs-btn-border-color: var(--gold-light);
+  --bs-btn-hover-bg: #D4B354;
+  --bs-btn-hover-border-color: #D4B354;
+  --bs-btn-color: var(--olive-night);
+  --bs-btn-hover-color: var(--olive-night);
+}
+
+.btn-primary{
+  --bs-btn-bg: var(--sky);
+  --bs-btn-border-color: var(--sky);
+  --bs-btn-hover-bg: #244E6D;
+  --bs-btn-hover-border-color: #244E6D;
+}
+
+.btn-danger{
+  --bs-btn-bg: var(--danger);
+  --bs-btn-border-color: var(--danger);
+  --bs-btn-hover-bg: #8C3426;
+  --bs-btn-hover-border-color: #8C3426;
+}
+
+.btn-outline-danger{
+  --bs-btn-color: var(--danger);
+  --bs-btn-border-color: var(--danger);
+  --bs-btn-hover-bg: var(--danger);
+  --bs-btn-hover-border-color: var(--danger);
+}
+
+.text-success{ color: var(--olive) !important; }
+.bg-success{ background-color: var(--olive) !important; }
+.bg-danger{ background-color: var(--danger) !important; }
+.text-danger{ color: var(--danger) !important; }
+.bg-warning{ background-color: var(--gold-light) !important; }
+.spinner-border.text-success{ color: var(--olive) !important; }
+
+.form-control,
+.form-select{
+  border-radius: var(--radius-s);
+  border-color: var(--line);
+  background-color: #fff;
+  padding: .6rem .85rem;
+}
+
+.form-control:focus,
+.form-select:focus{
+  border-color: var(--olive);
+  box-shadow: 0 0 0 .2rem rgba(79, 99, 50, .15);
+}
+
+.form-check-input:checked{
+  background-color: var(--olive);
+  border-color: var(--olive);
+}
+
+.form-label{
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--olive-night);
+}
+
+.table{
+  --bs-table-bg: transparent;
+  --bs-table-hover-bg: rgba(79, 99, 50, .05);
+}
+
+.table-dark{
+  --bs-table-bg: var(--olive-night);
+  --bs-table-border-color: #2E3B25;
+}
+
+.alert{
+  border-radius: var(--radius-m);
+  border-width: 0;
+  border-left: 4px solid;
+}
+
+.alert-success{ background: var(--olive-tint); color: var(--olive-night); border-color: var(--olive); }
+.alert-warning{ background: #F7EDCC; color: #5E4A10; border-color: var(--gold); }
+.alert-danger{ background: #F6E1DC; color: #6E2418; border-color: var(--danger); }
+.alert-info{ background: #DFEAF2; color: #1D3F59; border-color: var(--sky); }
+
+.modal-content{
+  border: none;
+  border-radius: var(--radius-l);
+  background: var(--chaux);
+  box-shadow: var(--shadow-lift);
+}
+
+.badge{ font-weight: 600; }
+
+/* Toasts */
+.Toastify__toast{
+  font-family: var(--font-body);
+  border-radius: var(--radius-m);
+}
+
+/* ---------------------------------------------------------
+   Utilitaires de la marque
+--------------------------------------------------------- */
+
+.ai-badge{
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--olive-night);
+  background: #F3E9C6;
+  border: 1px solid #E5D38F;
+}
+
+.ez-skeleton{
+  background: linear-gradient(90deg, #E9E5D6 25%, #F4F1E6 50%, #E9E5D6 75%);
+  background-size: 200% 100%;
+  animation: ez-shimmer 1.2s infinite;
+  border-radius: var(--radius-l);
+}
+
+@keyframes ez-shimmer{
+  to{ background-position: -200% 0; }
+}
+
+.ez-fade-up{
+  animation: ez-fade-up .4s ease both;
+}
+
+@keyframes ez-fade-up{
+  from{ opacity: 0; transform: translateY(8px); }
+  to{ opacity: 1; transform: none; }
+}
+
+/* Conteneur de page client */
+.ez-page{
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 48px 24px 72px;
+}
+
+.ez-page-head{
+  margin-bottom: 32px;
+  max-width: 640px;
+}
+
+.ez-page-head h1{
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  margin: 0 0 8px;
+}
+
+.ez-page-head p{
+  color: var(--muted);
+  margin: 0;
+}
+
+/* Marcellus n'existe qu'en un seul poids : jamais de faux gras */
+h1, h2, h3{
+  font-weight: 400 !important;
 }

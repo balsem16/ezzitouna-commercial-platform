@@ -9,7 +9,7 @@ margin-bottom:30px;
 
 font-size:32px;
 font-weight:700;
-color:#0f5132;
+color:var(--olive-night);
 
 }
 
@@ -40,7 +40,7 @@ margin-bottom:30px;
 
 .order-card{
 
-background:white;
+background:var(--chaux);
 
 padding:25px;
 
@@ -53,7 +53,7 @@ justify-content:space-between;
 align-items:center;
 
 box-shadow:
-0 10px 30px rgba(0,0,0,.08);
+0 10px 30px rgba(30,42,23,.07);
 
 }
 
@@ -63,7 +63,7 @@ box-shadow:
 
 font-size:30px;
 
-color:#198754;
+color:var(--olive);
 
 margin:0;
 
@@ -74,7 +74,7 @@ margin:0;
 
 font-size:35px;
 
-color:#198754;
+color:var(--olive);
 
 }
 
@@ -84,14 +84,14 @@ color:#198754;
 
 width:100%;
 
-background:white;
+background:var(--chaux);
 
 border-radius:20px;
 
 overflow:hidden;
 
 box-shadow:
-0 15px 40px rgba(0,0,0,.08);
+0 15px 40px rgba(30,42,23,.07);
 
 }
 
@@ -99,7 +99,7 @@ box-shadow:
 
 .orders-table th{
 
-background:#0f5132;
+background:var(--olive-night);
 
 color:white;
 
@@ -121,7 +121,7 @@ vertical-align:middle;
 
 .orders-table tbody tr:hover{
 
-background:#f5faf7;
+background:var(--olive-tint);
 
 }
 
@@ -148,7 +148,7 @@ height:45px;
 
 border-radius:50%;
 
-background:#198754;
+background:var(--olive);
 
 color:white;
 
@@ -190,47 +190,32 @@ font-weight:600;
 
 
 .EN_ATTENTE{
-
-background:#fff3cd;
-
-color:#856404;
-
+background:#F5EACB;
+color:#6E5512;
 }
 
 
 .EN_PREPARATION{
-
-background:#cfe2ff;
-
-color:#084298;
-
+background:#DFEAF2;
+color:#1D3F59;
 }
 
 
 .EXPEDIEE{
-
-background:#cff4fc;
-
-color:#055160;
-
+background:#E6F0F6;
+color:#2E6187;
 }
 
 
 .LIVREE{
-
-background:#d1e7dd;
-
-color:#0f5132;
-
+background:var(--olive-tint);
+color:var(--olive-night);
 }
 
 
 .ANNULEE{
-
-background:#f8d7da;
-
-color:#842029;
-
+background:#F6E1DC;
+color:#6E2418;
 }
 
 
@@ -240,9 +225,9 @@ color:#842029;
 
 display:inline-block;
 
-background:#e9f5ef;
+background:var(--olive-tint);
 
-color:#0f5132;
+color:var(--olive-night);
 
 padding:6px 10px;
 
@@ -282,7 +267,7 @@ cursor:pointer;
 
 .action-btn.view{
 
-background:#0d6efd;
+background:var(--sky);
 
 color:white;
 
@@ -292,7 +277,7 @@ color:white;
 
 .action-btn.delete{
 
-background:#dc3545;
+background:var(--danger);
 
 color:white;
 
@@ -305,3 +290,260 @@ color:white;
 transform:translateY(-3px);
 
 }
+
+/* ===================================================
+   AJOUTS - page Commandes
+=================================================== */
+
+.order-card small{
+color:#777;
+font-weight:600;
+text-transform:uppercase;
+font-size:12px;
+letter-spacing:.5px;
+}
+
+.orders-toolbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+flex-wrap:wrap;
+gap:15px;
+margin-bottom:20px;
+}
+
+.status-tabs{
+display:flex;
+flex-wrap:wrap;
+gap:8px;
+}
+
+.status-tabs button{
+border:1px solid var(--line);
+background:var(--chaux);
+color:var(--olive-night);
+padding:7px 14px;
+border-radius:30px;
+font-size:14px;
+font-weight:600;
+transition:.2s;
+}
+
+.status-tabs button.active,
+.status-tabs button:hover{
+background:var(--olive);
+border-color:var(--olive);
+color:white;
+}
+
+.orders-search{
+position:relative;
+min-width:260px;
+}
+
+.orders-search svg{
+position:absolute;
+left:13px;
+top:50%;
+transform:translateY(-50%);
+color:#999;
+}
+
+.orders-search input{
+padding-left:36px;
+border-radius:30px;
+}
+
+.orders-table-wrap{
+background:var(--chaux);
+border-radius:20px;
+box-shadow:0 15px 40px rgba(30,42,23,.07);
+}
+
+.orders-table th{
+white-space:nowrap;
+border:none;
+}
+
+.orders-table tr.row-mine td:first-child{
+box-shadow:inset 4px 0 0 var(--olive);
+}
+
+.order-ref{
+font-family:monospace;
+font-size:14px;
+color:var(--olive-night);
+letter-spacing:.5px;
+}
+
+.product-tag.more{
+background:#eee;
+color:#555;
+}
+
+.status-badge{
+display:inline-block;
+white-space:nowrap;
+}
+
+.admin-pill{
+display:inline-block;
+background:#eef2f7;
+color:#334;
+padding:5px 12px;
+border-radius:20px;
+font-size:13px;
+font-weight:600;
+}
+
+.admin-pill.mine{
+background:var(--olive-tint);
+color:var(--olive-night);
+}
+
+.order-actions{
+display:flex;
+flex-wrap:wrap;
+gap:6px;
+}
+
+.order-actions .btn{
+white-space:nowrap;
+border-radius:20px;
+}
+
+.order-actions-lg .btn{
+padding:6px 14px;
+}
+
+.action-btn{
+width:34px;
+height:34px;
+margin-right:0;
+transition:.2s;
+}
+
+.action-btn.print{
+background:#6c757d;
+color:white;
+}
+
+.action-btn:disabled{
+opacity:.5;
+cursor:not-allowed;
+}
+
+.orders-modal{
+background:rgba(0,0,0,.5);
+}
+
+.detail-title{
+text-transform:uppercase;
+font-size:12px;
+letter-spacing:1px;
+color:var(--olive);
+font-weight:700;
+margin-bottom:10px;
+}
+
+.detail-totals{
+width:280px;
+margin-left:auto;
+}
+
+.detail-totals div{
+display:flex;
+justify-content:space-between;
+padding:3px 0;
+}
+
+.detail-totals .t{
+font-weight:800;
+color:var(--olive-night);
+font-size:17px;
+border-top:2px solid var(--olive-night);
+margin-top:5px;
+padding-top:7px;
+}
+
+.spin{
+animation:orders-spin 1s linear infinite;
+}
+
+@keyframes orders-spin{
+to{ transform:rotate(360deg); }
+}
+
+@media (max-width:992px){
+
+.order-stats{
+grid-template-columns:repeat(2,1fr);
+}
+
+}
+
+@media (max-width:576px){
+
+.order-stats{
+grid-template-columns:1fr;
+}
+
+.orders-search{
+min-width:100%;
+}
+
+}
+
+.order-ref,
+.orders-table td.text-end{
+white-space:nowrap;
+}
+
+.admin-note{
+background:#fffbea;
+border:1px dashed #f0c36d;
+border-radius:10px;
+padding:10px 14px;
+cursor:pointer;
+white-space:pre-wrap;
+font-size:14px;
+}
+
+.admin-note:hover{
+background:#fff5d1;
+}
+
+/* ===== Score de risque IA ===== */
+
+.risk-badge{
+display:block;
+width:max-content;
+margin-top:6px;
+font-size:11px;
+font-weight:700;
+padding:3px 9px;
+border-radius:20px;
+cursor:help;
+}
+
+.risk-badge.FAIBLE{ background:#e8f5e9; color:#2e7d32; }
+.risk-badge.MOYEN{ background:#fff4e5; color:#b26a00; }
+.risk-badge.ELEVE{ background:#fdecea; color:#b71c1c; }
+
+.risk-box{
+margin-top:20px;
+border-radius:12px;
+padding:12px 16px;
+border:1px solid;
+}
+
+.risk-box.FAIBLE{ background:#f3faf4; border-color:#cde9d2; }
+.risk-box.MOYEN{ background:#fffaf0; border-color:#ffe0b2; }
+.risk-box.ELEVE{ background:#fff5f5; border-color:#f5c2c7; }
+
+.risk-box small{
+display:block;
+color:#555;
+}
+
+.courier-assign{ display:grid; gap:6px; max-width:420px; }

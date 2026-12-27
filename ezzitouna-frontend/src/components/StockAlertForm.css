@@ -1,0 +1,11 @@
+.sa-box { border: 1px dashed var(--olive); background: var(--olive-tint); border-radius: var(--radius-m); padding: 16px 18px; margin: 4px 0 18px; }
+.sa-title { margin: 0; font-weight: 700; color: var(--olive-night); display: flex; align-items: center; gap: 8px; }
+.sa-help { margin: 4px 0 12px; font-size: .86rem; color: var(--muted); }
+.sa-row { display: flex; gap: 8px; }
+.sa-row .form-control { flex: 1; min-width: 0; }
+.sa-row .btn { white-space: nowrap; }
+.sa-error { margin: 8px 0 0; color: var(--danger); font-size: .86rem; }
+.sa-done { border-style: solid; display: flex; gap: 12px; align-items: flex-start; }
+.sa-done svg { color: var(--olive); margin-top: 4px; flex: none; }
+.sa-done p { margin: 0; }
+@media (max-width: 480px) { .sa-row { flex-direction: column; } }

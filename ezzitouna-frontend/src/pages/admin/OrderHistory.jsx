@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import api from "../../api/axios";
+import { downloadCsv, ordersToCsv } from "../../utils/orders";
+import { exportInvoicePdf, exportOrderPdf, exportOrdersListPdf } from "../../utils/pdf";
 
 function OrderHistory() {
 
@@ -18,9 +20,6 @@ function OrderHistory() {
     // LOAD HISTORY
     // =========================================================
 
-    useEffect(() => {
-        loadHistory();
-    }, []);
 
 
     const loadHistory = async (keyword = "") => {
@@ -147,21 +146,6 @@ function OrderHistory() {
     };
 
 
-    const getStatusIcon = (status) => {
-
-        if (status === "LIVREE") {
-            return "✓";
-        }
-
-        if (status === "ANNULEE") {
-            return "×";
-        }
-
-        return "•";
-
-    };
-
-
     const getStatusLabel = (status) => {
 
         if (status === "LIVREE") {
@@ -265,6 +249,12 @@ function OrderHistory() {
 
     };
 
+
+    // Chargement initial, lancé juste après le premier affichage
+    useEffect(() => {
+        const timer = setTimeout(() => { loadHistory(); }, 0);
+        return () => clearTimeout(timer);
+    }, []);
 
     return (
 
@@ -839,12 +829,41 @@ function OrderHistory() {
                 </div>
 
 
-                <button
-                    className="refresh-button"
-                    onClick={refreshHistory}
-                >
-                    ↻ &nbsp; Actualiser
-                </button>
+                <div className="d-flex gap-2">
+
+                    <button
+                        className="refresh-button"
+                        disabled={filteredOrders.length === 0}
+                        title="Exporter la liste affichée (Excel)"
+                        onClick={() => {
+                            const { headers, rows } = ordersToCsv(filteredOrders);
+                            downloadCsv(
+                                `historique-commandes-${new Date().toISOString().slice(0, 10)}.csv`,
+                                headers,
+                                rows
+                            );
+                        }}
+                    >
+                        ⤓ &nbsp; Excel (CSV)
+                    </button>
+
+                    <button
+                        className="refresh-button"
+                        disabled={filteredOrders.length === 0}
+                        title="Exporter la liste affichée en PDF"
+                        onClick={() => exportOrdersListPdf(filteredOrders, { title: "Historique des commandes" })}
+                    >
+                        ⤓ &nbsp; PDF
+                    </button>
+
+                    <button
+                        className="refresh-button"
+                        onClick={refreshHistory}
+                    >
+                        ↻ &nbsp; Actualiser
+                    </button>
+
+                </div>
 
             </div>
 
@@ -985,7 +1004,7 @@ function OrderHistory() {
                             <input
                                 type="text"
                                 className="form-control"
-                                placeholder="Rechercher par nom ou prénom du client..."
+                                placeholder="Rechercher : nom, prénom, référence ou téléphone..."
                                 value={search}
                                 onChange={(e) =>
                                     setSearch(e.target.value)
@@ -1460,6 +1479,17 @@ function OrderHistory() {
 
                             </div>
 
+
+                            <div className="d-flex gap-2 ms-auto me-2">
+                                <button className="refresh-button" onClick={() => exportOrderPdf(selectedOrder, { admin: true })}>
+                                    Bon PDF
+                                </button>
+                                {selectedOrder.status !== "ANNULEE" && (
+                                    <button className="refresh-button" onClick={() => exportInvoicePdf(selectedOrder)}>
+                                        Facture
+                                    </button>
+                                )}
+                            </div>
 
                             <button
                                 className="modal-close"

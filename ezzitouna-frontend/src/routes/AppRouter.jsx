@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import {
     BrowserRouter,
     Routes,
@@ -11,55 +12,81 @@ import {
 
 import ClientLayout from "../layouts/ClientLayout";
 import AdminLayout from "../layouts/AdminLayout";
+import ProtectedRoute from "../components/ProtectedRoute";
+import RouteTitle from "../components/RouteTitle";
 
 // =====================
 // CLIENT
 // =====================
 
-import Landing from "../pages/client/Landing";
-import Collection from "../pages/client/Collection";
-import ProductDetails from "../pages/client/ProductDetails";
-import Cart from "../pages/client/Cart";
-import Checkout from "../pages/client/Checkout";
-import ThankYou from "../pages/client/ThankYou";
+const Landing = lazy(() => import("../pages/client/Landing"));
+const Collection = lazy(() => import("../pages/client/Collection"));
+const ProductDetails = lazy(() => import("../pages/client/ProductDetails"));
+const Cart = lazy(() => import("../pages/client/Cart"));
+const Checkout = lazy(() => import("../pages/client/Checkout"));
+const ThankYou = lazy(() => import("../pages/client/ThankYou"));
+const TrackOrder = lazy(() => import("../pages/client/TrackOrder"));
+const Contact = lazy(() => import("../pages/client/Contact"));
+const AccountAuth = lazy(() => import("../pages/client/AccountAuth"));
+const MyAccount = lazy(() => import("../pages/client/MyAccount"));
+const Favorites = lazy(() => import("../pages/client/Favorites"));
 
 // =====================
 // NOS OFFRES
 // =====================
 
-import NosOffres from "../pages/client/NosOffres";
+const NosOffres = lazy(() => import("../pages/client/NosOffres"));
 
 // =====================
 // AUTH
 // =====================
 
-import Login from "../pages/auth/Login";
+const Login = lazy(() => import("../pages/auth/Login"));
+const ForgotPassword = lazy(() => import("../pages/auth/PasswordPages").then(m => ({ default: m.ForgotPassword })));
+const ResetPassword = lazy(() => import("../pages/auth/PasswordPages").then(m => ({ default: m.ResetPassword })));
+const CourierPage = lazy(() => import("../pages/courier/CourierPage"));
 
 // =====================
 // ADMIN
 // =====================
 
-import Dashboard from "../pages/admin/Dashboard";
-import Products from "../pages/admin/Products";
-import Categories from "../pages/admin/Categories";
-import Orders from "../pages/admin/Orders";
-import Users from "../pages/admin/Users";
-import Customization from "../pages/admin/Customization";
-import StockMovement from "../pages/admin/StockMovement";
+const Dashboard = lazy(() => import("../pages/admin/Dashboard"));
+const Products = lazy(() => import("../pages/admin/Products"));
+const Categories = lazy(() => import("../pages/admin/Categories"));
+const Orders = lazy(() => import("../pages/admin/Orders"));
+const OrderHistory = lazy(() => import("../pages/admin/OrderHistory"));
+const Customization = lazy(() => import("../pages/admin/Customization"));
+const StockMovement = lazy(() => import("../pages/admin/StockMovement"));
+const Insights = lazy(() => import("../pages/admin/Insights"));
+const Messages = lazy(() => import("../pages/admin/Messages"));
+const Reviews = lazy(() => import("../pages/admin/Reviews"));
+const Purchases = lazy(() => import("../pages/admin/Purchases"));
+const Returns = lazy(() => import("../pages/admin/Returns"));
+const Account = lazy(() => import("../pages/admin/Account"));
+const Coupons = lazy(() => import("../pages/admin/Coupons"));
+const Couriers = lazy(() => import("../pages/admin/Couriers"));
 
 // =====================
 // SUPER ADMIN
 // =====================
 
-import SuperAdminUsers from "../pages/superadmin/Users";
-import Audit from "../pages/superadmin/Audit";
-import History from "../pages/superadmin/History";
+const SuperAdminUsers = lazy(() => import("../pages/superadmin/Users"));
+const Audit = lazy(() => import("../pages/superadmin/Audit"));
+const History = lazy(() => import("../pages/superadmin/History"));
 
 // =====================
 // SECURITY
 // =====================
 
-import ProtectedRoute from "../components/ProtectedRoute";
+
+const NotFound = lazy(() => import("../pages/NotFound"));
+
+
+const PageLoader = () => (
+    <div className="d-flex justify-content-center align-items-center" style={{ minHeight: "50vh" }}>
+        <div className="spinner-border text-success" role="status" />
+    </div>
+);
 
 
 function AppRouter() {
@@ -67,6 +94,10 @@ function AppRouter() {
     return (
 
         <BrowserRouter>
+
+            <RouteTitle />
+
+            <Suspense fallback={<PageLoader />}>
 
             <Routes>
 
@@ -158,6 +189,30 @@ function AppRouter() {
                 />
 
 
+                <Route
+                    path="/suivi-commande"
+                    element={
+                        <ClientLayout>
+                            <TrackOrder />
+                        </ClientLayout>
+                    }
+                />
+
+
+                <Route path="/compte" element={<ClientLayout><MyAccount /></ClientLayout>} />
+                <Route path="/favoris" element={<ClientLayout><Favorites /></ClientLayout>} />
+                <Route path="/compte/connexion" element={<ClientLayout><AccountAuth /></ClientLayout>} />
+
+                <Route
+                    path="/contact"
+                    element={
+                        <ClientLayout>
+                            <Contact />
+                        </ClientLayout>
+                    }
+                />
+
+
                 {/* =====================
                     AUTH
                 ====================== */}
@@ -168,6 +223,12 @@ function AppRouter() {
                         <Login />
                     }
                 />
+
+                <Route path="/forgot-password" element={<ForgotPassword />} />
+                <Route path="/reset-password" element={<ResetPassword />} />
+
+                {/* Page du livreur (lien secret, sans compte) */}
+                <Route path="/livreur/:token" element={<CourierPage />} />
 
 
                 {/* =====================
@@ -239,6 +300,40 @@ function AppRouter() {
 
 
                 {/* =====================
+                    AI INSIGHTS
+                    ADMIN + SUPER ADMIN
+                ====================== */}
+
+                <Route
+                    path="/insights"
+                    element={
+                        <ProtectedRoute>
+                            <AdminLayout>
+                                <Insights />
+                            </AdminLayout>
+                        </ProtectedRoute>
+                    }
+                />
+
+
+                {/* =====================
+                    ORDER HISTORY
+                    ADMIN + SUPER ADMIN
+                ====================== */}
+
+                <Route
+                    path="/orders/history"
+                    element={
+                        <ProtectedRoute>
+                            <AdminLayout>
+                                <OrderHistory />
+                            </AdminLayout>
+                        </ProtectedRoute>
+                    }
+                />
+
+
+                {/* =====================
                     STOCK MOVEMENT
                     ADMIN + SUPER ADMIN
                 ====================== */}
@@ -263,11 +358,10 @@ function AppRouter() {
                 <Route
                     path="/users"
                     element={
-                        <ProtectedRoute>
-                            <AdminLayout>
-                                <Users />
-                            </AdminLayout>
-                        </ProtectedRoute>
+                        <Navigate
+                            to="/superadmin/users"
+                            replace
+                        />
                     }
                 />
 
@@ -283,6 +377,88 @@ function AppRouter() {
                         <ProtectedRoute>
                             <AdminLayout>
                                 <Customization />
+                            </AdminLayout>
+                        </ProtectedRoute>
+                    }
+                />
+
+
+                <Route
+                    path="/messages"
+                    element={
+                        <ProtectedRoute>
+                            <AdminLayout>
+                                <Messages />
+                            </AdminLayout>
+                        </ProtectedRoute>
+                    }
+                />
+
+
+                <Route
+                    path="/avis"
+                    element={
+                        <ProtectedRoute>
+                            <AdminLayout>
+                                <Reviews />
+                            </AdminLayout>
+                        </ProtectedRoute>
+                    }
+                />
+
+                <Route
+                    path="/achats"
+                    element={
+                        <ProtectedRoute>
+                            <AdminLayout>
+                                <Purchases />
+                            </AdminLayout>
+                        </ProtectedRoute>
+                    }
+                />
+
+                <Route
+                    path="/retours"
+                    element={
+                        <ProtectedRoute>
+                            <AdminLayout>
+                                <Returns />
+                            </AdminLayout>
+                        </ProtectedRoute>
+                    }
+                />
+
+
+                <Route
+                    path="/coupons"
+                    element={
+                        <ProtectedRoute>
+                            <AdminLayout>
+                                <Coupons />
+                            </AdminLayout>
+                        </ProtectedRoute>
+                    }
+                />
+
+
+                <Route
+                    path="/couriers"
+                    element={
+                        <ProtectedRoute>
+                            <AdminLayout>
+                                <Couriers />
+                            </AdminLayout>
+                        </ProtectedRoute>
+                    }
+                />
+
+
+                <Route
+                    path="/account"
+                    element={
+                        <ProtectedRoute>
+                            <AdminLayout>
+                                <Account />
                             </AdminLayout>
                         </ProtectedRoute>
                     }
@@ -353,30 +529,13 @@ function AppRouter() {
                 <Route
                     path="/unauthorized"
                     element={
-
-                        <div className="container mt-5 text-center">
-
-                            <h2>
-                                403 - Unauthorized
-                            </h2>
-
-                            <p>
-                                You don't have permission
-                                to access this page.
-                            </p>
-
-                            <button
-                                className="btn btn-primary"
-                                onClick={() =>
-                                    window.location.href =
-                                        "/dashboard"
-                                }
-                            >
-                                Back to Dashboard
-                            </button>
-
-                        </div>
-
+                        <ClientLayout>
+                            <NotFound
+                                code="403"
+                                title="Accès refusé"
+                                message="Vous n'avez pas la permission d'accéder à cette page."
+                            />
+                        </ClientLayout>
                     }
                 />
 
@@ -388,34 +547,15 @@ function AppRouter() {
                 <Route
                     path="*"
                     element={
-
-                        <div className="container mt-5 text-center">
-
-                            <h2>
-                                404 - Page Not Found
-                            </h2>
-
-                            <p className="text-muted">
-                                The page you are looking for
-                                does not exist.
-                            </p>
-
-                            <button
-                                className="btn btn-primary"
-                                onClick={() =>
-                                    window.location.href =
-                                        "/dashboard"
-                                }
-                            >
-                                Back to Dashboard
-                            </button>
-
-                        </div>
-
+                        <ClientLayout>
+                            <NotFound />
+                        </ClientLayout>
                     }
                 />
 
             </Routes>
+
+            </Suspense>
 
         </BrowserRouter>
 

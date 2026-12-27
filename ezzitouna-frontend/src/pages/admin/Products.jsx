@@ -38,12 +38,6 @@ function Products() {
     // LOAD DATA
     // =========================
 
-    useEffect(() => {
-
-        loadProducts();
-        loadCategories();
-
-    }, []);
 
 
     const loadProducts = async () => {
@@ -133,7 +127,8 @@ function Products() {
             console.log(error);
 
             throw new Error(
-                "Image upload failed"
+                "Échec de l'envoi de l'image",
+                { cause: error }
             );
 
         }
@@ -760,6 +755,12 @@ function Products() {
     };
 
 
+    // Chargement initial, lancé juste après le premier affichage
+    useEffect(() => {
+        const timer = setTimeout(() => { loadProducts(); loadCategories(); }, 0);
+        return () => clearTimeout(timer);
+    }, []);
+
     return (
 
         <div>
@@ -773,7 +774,7 @@ function Products() {
             >
 
                 <h2>
-                    Products
+                    Produits
                 </h2>
 
                 <button
@@ -782,7 +783,7 @@ function Products() {
                         openAddModal
                     }
                 >
-                    Add Product
+                    Ajouter un produit
                 </button>
 
             </div>
@@ -811,15 +812,15 @@ function Products() {
                             </th>
 
                             <th>
-                                Name
+                                Nom
                             </th>
 
                             <th>
-                                Reference
+                                Référence
                             </th>
 
                             <th>
-                                Price
+                                Prix
                             </th>
 
                             <th>
@@ -827,15 +828,15 @@ function Products() {
                             </th>
 
                             <th>
-                                Promo Price
+                                Prix promo
                             </th>
 
                             <th>
-                                Quantity
+                                Quantité
                             </th>
 
                             <th>
-                                Available
+                                Disponible
                             </th>
 
                             <th>
@@ -910,7 +911,7 @@ function Products() {
                                                 <span
                                                     className="badge bg-secondary"
                                                 >
-                                                    No promotion
+                                                    Aucune
                                                 </span>
 
                                             )}
@@ -955,8 +956,8 @@ function Products() {
 
                                             {
                                                 product.available
-                                                    ? "Yes"
-                                                    : "No"
+                                                    ? "Oui"
+                                                    : "Non"
                                             }
 
                                         </td>
@@ -988,7 +989,7 @@ function Products() {
                                                     )
                                                 }
                                             >
-                                                Edit
+                                                Modifier
                                             </button>
 
 
@@ -1002,7 +1003,7 @@ function Products() {
                                                     )
                                                 }
                                             >
-                                                Delete
+                                                Supprimer
                                             </button>
 
                                         </td>
@@ -1281,7 +1282,7 @@ function Products() {
                                     <label
                                         className="form-check-label"
                                     >
-                                        Available
+                                        Disponible
                                     </label>
 
                                 </div>
@@ -1301,7 +1302,7 @@ function Products() {
                                         closeModal
                                     }
                                 >
-                                    Cancel
+                                    Annuler
                                 </button>
 
 
@@ -1604,7 +1605,7 @@ function Products() {
                                         closePromotionModal
                                     }
                                 >
-                                    Cancel
+                                    Annuler
                                 </button>
 
 

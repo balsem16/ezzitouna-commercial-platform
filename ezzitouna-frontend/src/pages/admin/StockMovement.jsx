@@ -1,845 +1,282 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { toast } from "react-toastify";
+import { FaArrowDown, FaArrowUp, FaBalanceScale, FaBell, FaFileCsv, FaPlus, FaSearch, FaTimes, FaTrash } from "react-icons/fa";
+import api from "../../api/axios";
+import { apiErrorMessage, downloadCsv, formatDate } from "../../utils/orders";
+import "./StockMovement.css";
 
+const TYPES = {
+    ADDED: { label: "Entrée (réception)", short: "Entrée", sign: "+", cls: "in", help: "Marchandise reçue : le stock augmente." },
+    RETURNED: { label: "Retour client", short: "Retour", sign: "+", cls: "in", help: "Produit revenu en stock." },
+    SOLD: { label: "Vente hors site", short: "Vente", sign: "-", cls: "out", help: "Vente en magasin ou par téléphone (les commandes du site sont déjà déduites)." },
+    DAMAGED: { label: "Casse / perte", short: "Casse", sign: "-", cls: "bad", help: "Produit abîmé ou perdu." },
+    ADJUSTED: { label: "Inventaire (stock compté)", short: "Inventaire", sign: "=", cls: "adj", help: "Saisissez le stock réellement compté : l'écart est calculé." }
+};
+
+const EMPTY = { productId: "", type: "ADDED", quantity: "", reason: "" };
+
+/** Mouvements de stock : entrées, sorties, inventaire et historique. */
 function StockMovement() {
 
-    const [movements, setMovements] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
-
+    const [movements, setMovements] = useState(null);
+    const [products, setProducts] = useState([]);
+    const [form, setForm] = useState(EMPTY);
     const [showForm, setShowForm] = useState(false);
-
-    const [form, setForm] = useState({
-        productId: "",
-        type: "ADDED",
-        quantity: "",
-        reason: ""
-    });
-
-
-    // =========================================================
-    // BACKEND URL
-    // =========================================================
-
-    const API_URL = "http://localhost:8081";
-
-
-    // =========================================================
-    // GET STOCK HISTORY
-    // =========================================================
-
-    const loadMovements = async () => {
-
-        try {
-
-            setLoading(true);
-            setError("");
-
-            const token =
-                localStorage.getItem("token");
-
-            const response = await fetch(
-                `${API_URL}/stock/history`,
-                {
-                    method: "GET",
-                    headers: {
-                        "Authorization": `Bearer ${token}`,
-                        "Content-Type": "application/json"
-                    }
-                }
-            );
-
-
-            if (!response.ok) {
-
-                const message =
-                    await response.text();
-
-                throw new Error(
-                    message ||
-                    `Erreur HTTP ${response.status}`
-                );
-
-            }
-
-
-            const data =
-                await response.json();
-
-            setMovements(data);
-
-        }
-        catch (err) {
-
-            console.error(
-                "Erreur chargement stock :",
-                err
-            );
-
-            setError(
-                err.message ||
-                "Erreur lors du chargement de l'historique."
-            );
-
-        }
-        finally {
-
-            setLoading(false);
-
-        }
-
-    };
-
-
-    useEffect(() => {
-
-        loadMovements();
-
-    }, []);
-
-
-    // =========================================================
-    // FORM CHANGE
-    // =========================================================
-
-    const handleChange = (e) => {
-
-        const {
-            name,
-            value
-        } = e.target;
-
-        setForm(prev => ({
-            ...prev,
-            [name]: value
-        }));
-
-    };
-
-
-    // =========================================================
-    // ADD MOVEMENT
-    // =========================================================
-
-    const handleSubmit = async (e) => {
-
-        e.preventDefault();
-
-        setError("");
-
-
-        if (
-            !form.productId ||
-            !form.quantity
-        ) {
-
-            setError(
-                "Veuillez remplir le produit et la quantité."
-            );
-
-            return;
-
-        }
-
-
-        if (Number(form.quantity) <= 0) {
-
-            setError(
-                "La quantité doit être supérieure à 0."
-            );
-
-            return;
-
-        }
-
-
-        try {
-
-            const token =
-                localStorage.getItem("token");
-
-
-            const params =
-                new URLSearchParams();
-
-            params.append(
-                "productId",
-                form.productId
-            );
-
-            params.append(
-                "type",
-                form.type
-            );
-
-            params.append(
-                "quantity",
-                form.quantity
-            );
-
-
-            if (form.reason.trim()) {
-
-                params.append(
-                    "reason",
-                    form.reason.trim()
-                );
-
-            }
-
-
-            const response =
-                await fetch(
-                    `${API_URL}/stock/movement?${params.toString()}`,
-                    {
-                        method: "POST",
-                        headers: {
-                            "Authorization": `Bearer ${token}`
-                        }
-                    }
-                );
-
-
-            if (!response.ok) {
-
-                const message =
-                    await response.text();
-
-                throw new Error(
-                    message ||
-                    `Erreur HTTP ${response.status}`
-                );
-
-            }
-
-
-            // Reset form
-
-            setForm({
-                productId: "",
-                type: "ADDED",
-                quantity: "",
-                reason: ""
-            });
-
-
-            setShowForm(false);
-
-
-            // Reload history
-
-            await loadMovements();
-
-        }
-        catch (err) {
-
-            console.error(
-                "Erreur ajout mouvement :",
-                err
-            );
-
-            setError(
-                err.message ||
-                "Erreur lors de l'ajout du mouvement."
-            );
-
-        }
-
-    };
-
-
-    // =========================================================
-    // DELETE MOVEMENT
-    // =========================================================
-
-    const handleDelete = async (id) => {
-
-        const confirmed =
-            window.confirm(
-                "Voulez-vous supprimer ce mouvement ?"
-            );
-
-
-        if (!confirmed) {
-
-            return;
-
-        }
-
-
-        try {
-
-            const token =
-                localStorage.getItem("token");
-
-
-            const response =
-                await fetch(
-                    `${API_URL}/stock/movement/${id}`,
-                    {
-                        method: "DELETE",
-                        headers: {
-                            "Authorization": `Bearer ${token}`
-                        }
-                    }
-                );
-
-
-            if (!response.ok) {
-
-                const message =
-                    await response.text();
-
-                throw new Error(
-                    message ||
-                    `Erreur HTTP ${response.status}`
-                );
-
-            }
-
-
-            await loadMovements();
-
-        }
-        catch (err) {
-
-            console.error(
-                "Erreur suppression :",
-                err
-            );
-
-            setError(
-                err.message ||
-                "Impossible de supprimer le mouvement."
-            );
-
-        }
-
-    };
-
-
-    // =========================================================
-    // FORMAT DATE
-    // =========================================================
-
-    const formatDate = (date) => {
-
-        if (!date) {
-
-            return "-";
-
-        }
-
-        return new Date(date).toLocaleString(
-            "fr-FR"
-        );
-
-    };
-
-
-    // =========================================================
-    // MOVEMENT LABEL
-    // =========================================================
-
-    const getTypeLabel = (type) => {
-
-        switch (type) {
-
-            case "ADDED":
-                return "Added";
-
-            case "SOLD":
-                return "Sold";
-
-            case "DAMAGED":
-                return "Damaged";
-
-            case "RETURNED":
-                return "Returned";
-
-            case "ADJUSTED":
-                return "Adjusted";
-
-            default:
-                return type;
-
-        }
-
-    };
-
-
-    // =========================================================
-    // MOVEMENT STYLE
-    // =========================================================
-
-    const getTypeClass = (type) => {
-
-        switch (type) {
-
-            case "ADDED":
-            case "RETURNED":
-                return "text-success fw-bold";
-
-            case "SOLD":
-                return "text-danger fw-bold";
-
-            case "DAMAGED":
-                return "text-warning fw-bold";
-
-            case "ADJUSTED":
-                return "text-primary fw-bold";
-
-            default:
-                return "fw-bold";
-
-        }
-
-    };
-
-
-    // =========================================================
-    // LOADING
-    // =========================================================
-
-    if (loading) {
-
-        return (
-
-            <div className="container-fluid">
-
-                <h2 className="mb-4">
-                    Stock Management
-                </h2>
-
-                <p>
-                    Loading stock history...
-                </p>
-
-            </div>
-
-        );
-
+    const [saving, setSaving] = useState(false);
+    const [filters, setFilters] = useState({ q: "", type: "", product: "" });
+    const [since30] = useState(() => Date.now() - 30 * 864e5);
+    const [waiting, setWaiting] = useState({});
+
+    // Lien direct depuis la recherche rapide : /stock?product=12
+    const [params] = useSearchParams();
+    const linkedProduct = params.get("product") || "";
+    const [lastLinked, setLastLinked] = useState("");
+    if (linkedProduct && linkedProduct !== lastLinked) {
+        setLastLinked(linkedProduct);
+        setFilters(f => ({ ...f, product: linkedProduct }));
+        setForm({ ...EMPTY, productId: linkedProduct });
+        setShowForm(true);
     }
 
-
-    // =========================================================
-    // PAGE
-    // =========================================================
-
-    return (
-
-        <div className="container-fluid">
-
-
-            {/* HEADER */}
-
-            <div
-                className="d-flex justify-content-between align-items-center mb-4"
-            >
-
-                <div>
-
-                    <h2 className="mb-1">
-                        Stock Management
-                    </h2>
-
-                    <p className="text-muted mb-0">
-                        Manage stock movements and history.
-                    </p>
-
-                </div>
-
-
-                <button
-                    className="btn btn-primary"
-                    onClick={() =>
-                        setShowForm(!showForm)
-                    }
-                >
-
-                    {showForm
-                        ? "Close"
-                        : "+ Stock Movement"
-                    }
-
-                </button>
-
-            </div>
-
-
-            {/* ERROR */}
-
-            {error && (
-
-                <div
-                    className="alert alert-danger"
-                    role="alert"
-                >
-
-                    {error}
-
-                </div>
-
-            )}
-
-
-            {/* FORM */}
-
-            {showForm && (
-
-                <div className="card shadow-sm mb-4">
-
-                    <div className="card-body">
-
-                        <h5 className="card-title mb-4">
-                            Add Stock Movement
-                        </h5>
-
-
-                        <form onSubmit={handleSubmit}>
-
-                            <div className="row">
-
-
-                                {/* PRODUCT */}
-
-                                <div className="col-md-3 mb-3">
-
-                                    <label className="form-label">
-                                        Product ID
-                                    </label>
-
-                                    <input
-                                        type="number"
-                                        name="productId"
-                                        className="form-control"
-                                        value={form.productId}
-                                        onChange={handleChange}
-                                        min="1"
-                                        required
-                                    />
-
-                                </div>
-
-
-                                {/* TYPE */}
-
-                                <div className="col-md-3 mb-3">
-
-                                    <label className="form-label">
-                                        Movement Type
-                                    </label>
-
-                                    <select
-                                        name="type"
-                                        className="form-select"
-                                        value={form.type}
-                                        onChange={handleChange}
-                                    >
-
-                                        <option value="ADDED">
-                                            Added
-                                        </option>
-
-                                        <option value="SOLD">
-                                            Sold
-                                        </option>
-
-                                        <option value="DAMAGED">
-                                            Damaged
-                                        </option>
-
-                                        <option value="RETURNED">
-                                            Returned
-                                        </option>
-
-                                        <option value="ADJUSTED">
-                                            Adjusted
-                                        </option>
-
-                                    </select>
-
-                                </div>
-
-
-                                {/* QUANTITY */}
-
-                                <div className="col-md-3 mb-3">
-
-                                    <label className="form-label">
-                                        Quantity
-                                    </label>
-
-                                    <input
-                                        type="number"
-                                        name="quantity"
-                                        className="form-control"
-                                        value={form.quantity}
-                                        onChange={handleChange}
-                                        min="1"
-                                        required
-                                    />
-
-                                </div>
-
-
-                                {/* REASON */}
-
-                                <div className="col-md-3 mb-3">
-
-                                    <label className="form-label">
-                                        Reason
-                                    </label>
-
-                                    <input
-                                        type="text"
-                                        name="reason"
-                                        className="form-control"
-                                        value={form.reason}
-                                        onChange={handleChange}
-                                        placeholder="Optional"
-                                    />
-
-                                </div>
-
-                            </div>
-
-
-                            <button
-                                type="submit"
-                                className="btn btn-success"
-                            >
-                                Save Movement
-                            </button>
-
-                        </form>
-
-                    </div>
-
-                </div>
-
-            )}
-
-
-            {/* HISTORY */}
-
-            <div className="card shadow-sm">
-
-                <div className="card-body">
-
-                    <div
-                        className="d-flex justify-content-between align-items-center mb-3"
-                    >
-
-                        <h5 className="mb-0">
-                            Stock History
-                        </h5>
-
-                        <span className="badge bg-secondary">
-                            {movements.length} movements
-                        </span>
-
-                    </div>
-
-
-                    {movements.length === 0 ? (
-
-                        <div className="text-center py-5">
-
-                            <h5>
-                                No stock movements
-                            </h5>
-
-                            <p className="text-muted">
-                                Stock history will appear here.
-                            </p>
-
-                        </div>
-
-                    ) : (
-
-                        <div className="table-responsive">
-
-                            <table className="table table-hover align-middle">
-
-                                <thead className="table-dark">
-
-                                    <tr>
-
-                                        <th>Date</th>
-
-                                        <th>Product</th>
-
-                                        <th>Type</th>
-
-                                        <th>Quantity</th>
-
-                                        <th>Stock After</th>
-
-                                        <th>Reason</th>
-
-                                        <th>Admin</th>
-
-                                        <th>Action</th>
-
-                                    </tr>
-
-                                </thead>
-
-
-                                <tbody>
-
-                                    {movements.map(
-                                        (movement) => (
-
-                                            <tr
-                                                key={
-                                                    movement.id
-                                                }
-                                            >
-
-                                                <td>
-                                                    {
-                                                        formatDate(
-                                                            movement.movementDate
-                                                        )
-                                                    }
-                                                </td>
-
-
-                                                <td>
-
-                                                    <strong>
-                                                        {
-                                                            movement.product?.name ||
-                                                            "Unknown Product"
-                                                        }
-                                                    </strong>
-
-                                                    <br />
-
-                                                    <small className="text-muted">
-                                                        ID: {
-                                                            movement.product?.id ||
-                                                            "-"
-                                                        }
-                                                    </small>
-
-                                                </td>
-
-
-                                                <td>
-
-                                                    <span
-                                                        className={
-                                                            getTypeClass(
-                                                                movement.type
-                                                            )
-                                                        }
-                                                    >
-
-                                                        {
-                                                            getTypeLabel(
-                                                                movement.type
-                                                            )
-                                                        }
-
-                                                    </span>
-
-                                                </td>
-
-
-                                                <td>
-
-                                                    <span
-                                                        className={
-                                                            movement.quantity > 0
-                                                                ? "text-success fw-bold"
-                                                                : "text-danger fw-bold"
-                                                        }
-                                                    >
-
-                                                        {
-                                                            movement.quantity > 0
-                                                                ? "+"
-                                                                : ""
-                                                        }
-
-                                                        {
-                                                            movement.quantity
-                                                        }
-
-                                                    </span>
-
-                                                </td>
-
-
-                                                <td>
-
-                                                    <strong>
-                                                        {
-                                                            movement.stockAfter
-                                                        }
-                                                    </strong>
-
-                                                </td>
-
-
-                                                <td>
-                                                    {
-                                                        movement.reason ||
-                                                        "-"
-                                                    }
-                                                </td>
-
-
-                                                <td>
-
-                                                    {
-                                                        movement.admin?.username ||
-                                                        "-"
-                                                    }
-
-                                                </td>
-
-
-                                                <td>
-
-                                                    <button
-                                                        className="btn btn-sm btn-outline-danger"
-                                                        onClick={() =>
-                                                            handleDelete(
-                                                                movement.id
-                                                            )
-                                                        }
-                                                    >
-
-                                                        Delete
-
-                                                    </button>
-
-                                                </td>
-
-                                            </tr>
-
-                                        )
-                                    )}
-
-                                </tbody>
-
-                            </table>
-
-                        </div>
-
-                    )}
-
-                </div>
-
-            </div>
-
-        </div>
-
+    const load = async () => {
+        try {
+            const [m, p] = await Promise.all([api.get("/stock/history"), api.get("/products")]);
+            setMovements(Array.isArray(m.data) ? m.data : []);
+            setProducts(Array.isArray(p.data) ? p.data : []);
+        } catch (err) {
+            setMovements([]);
+            toast.error(apiErrorMessage(err, "Impossible de charger le stock"));
+        }
+    };
+
+    useEffect(() => {
+        let alive = true;
+        Promise.all([api.get("/stock/history"), api.get("/products")])
+            .then(([m, p]) => {
+                if (!alive) return;
+                setMovements(Array.isArray(m.data) ? m.data : []);
+                setProducts(Array.isArray(p.data) ? p.data : []);
+            })
+            .catch(err => {
+                if (!alive) return;
+                setMovements([]);
+                toast.error(apiErrorMessage(err, "Impossible de charger le stock"));
+            });
+        // Clients qui attendent un retour en stock (« Prévenez-moi »)
+        api.get("/admin/stock-alerts")
+            .then(r => { if (alive) setWaiting(r.data?.byProduct || {}); })
+            .catch(() => { /* information facultative */ });
+        return () => { alive = false; };
+    }, []);
+
+    const selected = products.find(p => String(p.id) === String(form.productId));
+    const qty = Number(form.quantity);
+    const preview = selected && form.quantity !== "" && !isNaN(qty)
+        ? (form.type === "ADJUSTED" ? qty : (selected.quantity || 0) + (TYPES[form.type].sign === "+" ? qty : -qty))
+        : null;
+
+    const set = (k) => (e) => setForm(f => ({ ...f, [k]: e.target.value }));
+
+    const submit = async (e) => {
+        e.preventDefault();
+        if (!form.productId) return toast.error("Choisissez un produit.");
+        if (form.quantity === "" || qty < 0 || (qty === 0 && form.type !== "ADJUSTED")) return toast.error("Quantité invalide.");
+        if (preview !== null && preview < 0) return toast.error(`Stock insuffisant : il reste ${selected.quantity}.`);
+        setSaving(true);
+        try {
+            const params = { productId: form.productId, type: form.type, quantity: qty };
+            if (form.reason.trim()) params.reason = form.reason.trim();
+            await api.post("/stock/movement", null, { params });
+            toast.success(`Stock de « ${selected?.name} » : ${preview}`);
+            setForm(EMPTY);
+            setShowForm(false);
+            load();
+        } catch (err) {
+            toast.error(apiErrorMessage(err, "Enregistrement impossible"));
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const remove = async (m) => {
+        if (!window.confirm("Supprimer cette ligne de l'historique ? (le stock du produit ne change pas)")) return;
+        try {
+            await api.delete(`/stock/movement/${m.id}`);
+            setMovements(list => list.filter(x => x.id !== m.id));
+            toast.success("Ligne supprimée");
+        } catch (err) {
+            toast.error(apiErrorMessage(err, "Suppression impossible"));
+        }
+    };
+
+    const list = useMemo(() => {
+        const q = filters.q.trim().toLowerCase();
+        return (movements || []).filter(m =>
+            (!filters.type || m.type === filters.type)
+            && (!filters.product || String(m.productId) === filters.product)
+            && (!q || [m.productName, m.productReference, m.reason, m.adminName].some(v => String(v || "").toLowerCase().includes(q)))
+        );
+    }, [movements, filters]);
+
+    const waitingFor = (id) => Number(waiting[id] || waiting[String(id)] || 0);
+    // Produits à 5 ou moins ; ceux que des clients attendent passent en premier
+    const lowStock = products.filter(p => Number(p.quantity) <= 5)
+        .sort((a, b) => waitingFor(b.id) - waitingFor(a.id) || a.quantity - b.quantity);
+    const in30 = (movements || []).filter(m => m.quantity > 0 && new Date(m.movementDate).getTime() >= since30).reduce((s, m) => s + m.quantity, 0);
+    const out30 = (movements || []).filter(m => m.quantity < 0 && new Date(m.movementDate).getTime() >= since30).reduce((s, m) => s - m.quantity, 0);
+
+    const exportCsv = () => downloadCsv(`stock-${new Date().toISOString().slice(0, 10)}.csv`,
+        ["Date", "Produit", "Référence", "Type", "Quantité", "Stock après", "Motif", "Par"],
+        list.map(m => [formatDate(m.movementDate), m.productName, m.productReference || "", TYPES[m.type]?.short || m.type, m.quantity, m.stockAfter, m.reason || "", m.adminName || ""])
     );
 
+    const startFor = (p, type = "ADDED") => {
+        setForm({ ...EMPTY, productId: String(p.id), type });
+        setShowForm(true);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    return (
+        <div className="adm">
+
+            <div className="adm-head">
+                <div>
+                    <h1>Stock</h1>
+                    <p>Réceptions, retours, casse et inventaire. Les ventes du site sont déduites automatiquement à la confirmation des commandes.</p>
+                </div>
+                <div className="adm-head-actions">
+                    <button className="btn btn-outline-secondary" onClick={exportCsv} disabled={!list.length}><FaFileCsv className="me-2" />Excel</button>
+                    <button className="btn btn-success" onClick={() => setShowForm(s => !s)}>
+                        {showForm ? <><FaTimes className="me-2" />Fermer</> : <><FaPlus className="me-2" />Mouvement de stock</>}
+                    </button>
+                </div>
+            </div>
+
+            <div className="sm-kpis">
+                <div><strong>{products.reduce((s, p) => s + Number(p.quantity || 0), 0)}</strong><span>unités en stock</span></div>
+                <div className="in"><strong><FaArrowUp /> {in30}</strong><span>entrées (30 j)</span></div>
+                <div className="out"><strong><FaArrowDown /> {out30}</strong><span>sorties (30 j)</span></div>
+                <div className={lowStock.length ? "warn" : ""}><strong>{lowStock.length}</strong><span>produits à 5 ou moins</span></div>
+            </div>
+
+            {showForm && (
+                <form className="adm-card adm-card-pad sm-form" onSubmit={submit}>
+                    <h2>Nouveau mouvement</h2>
+                    <div className="sm-types" role="radiogroup" aria-label="Type de mouvement">
+                        {Object.entries(TYPES).map(([k, t]) => (
+                            <button type="button" key={k} role="radio" aria-checked={form.type === k}
+                                className={`sm-type ${t.cls} ${form.type === k ? "active" : ""}`} onClick={() => setForm(f => ({ ...f, type: k }))}>
+                                <b>{t.sign}</b>{t.label}
+                            </button>
+                        ))}
+                    </div>
+                    <p className="cz-help mb-0">{TYPES[form.type].help}</p>
+                    <div className="sm-grid">
+                        <div>
+                            <label className="form-label" htmlFor="sm-product">Produit</label>
+                            <select id="sm-product" className="form-select" value={form.productId} onChange={set("productId")} required>
+                                <option value="">Choisir un produit…</option>
+                                {products.map(p => <option key={p.id} value={p.id}>{p.name}{p.reference ? ` (${p.reference})` : ""} · stock {p.quantity ?? 0}</option>)}
+                            </select>
+                        </div>
+                        <div>
+                            <label className="form-label" htmlFor="sm-qty">{form.type === "ADJUSTED" ? "Stock compté" : "Quantité"}</label>
+                            <input id="sm-qty" type="number" min={form.type === "ADJUSTED" ? 0 : 1} className="form-control" value={form.quantity} onChange={set("quantity")} required />
+                        </div>
+                        <div className="sm-wide">
+                            <label className="form-label" htmlFor="sm-reason">Motif (facultatif)</label>
+                            <input id="sm-reason" className="form-control" value={form.reason} onChange={set("reason")} maxLength={500} placeholder="Ex : livraison fournisseur n° 1245" />
+                        </div>
+                    </div>
+                    {preview !== null && (
+                        <p className={`sm-preview ${preview < 0 ? "bad" : ""}`}>
+                            <FaBalanceScale className="me-2" />
+                            Stock de « {selected.name} » : {selected.quantity ?? 0} → <strong>{preview}</strong>
+                            {preview < 0 && " (impossible : stock insuffisant)"}
+                        </p>
+                    )}
+                    <button className="btn btn-success" disabled={saving || (preview !== null && preview < 0)}>
+                        {saving && <span className="spinner-border spinner-border-sm me-2" />}Enregistrer
+                    </button>
+                </form>
+            )}
+
+            {lowStock.length > 0 && (
+                <section className="adm-card adm-card-pad">
+                    <h2 className="h5 mb-3">À réapprovisionner</h2>
+                    <div className="sm-low">
+                        {lowStock.slice(0, 8).map(p => (
+                            <button key={p.id} className={`sm-low-item ${Number(p.quantity) === 0 ? "zero" : ""}`} onClick={() => startFor(p)}>
+                                <span>{p.name}</span>
+                                <b>{Number(p.quantity) === 0 ? "Rupture" : `${p.quantity} restant${p.quantity > 1 ? "s" : ""}`}</b>
+                                {waitingFor(p.id) > 0 && (
+                                    <em><FaBell /> {waitingFor(p.id)} client{waitingFor(p.id) > 1 ? "s" : ""} en attente</em>
+                                )}
+                                <small>+ Entrée</small>
+                            </button>
+                        ))}
+                    </div>
+                </section>
+            )}
+
+            <div className="adm-toolbar">
+                <label className="adm-search">
+                    <FaSearch />
+                    <input value={filters.q} onChange={e => setFilters(f => ({ ...f, q: e.target.value }))} placeholder="Produit, motif, admin…" aria-label="Rechercher" />
+                </label>
+                <div className="d-flex gap-2 flex-wrap">
+                    <select className="form-select" value={filters.product} onChange={e => setFilters(f => ({ ...f, product: e.target.value }))} aria-label="Produit">
+                        <option value="">Tous les produits</option>
+                        {products.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                    </select>
+                    <select className="form-select" value={filters.type} onChange={e => setFilters(f => ({ ...f, type: e.target.value }))} aria-label="Type">
+                        <option value="">Tous les types</option>
+                        {Object.entries(TYPES).map(([k, t]) => <option key={k} value={k}>{t.short}</option>)}
+                    </select>
+                </div>
+            </div>
+
+            <div className="table-responsive">
+                <table className="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Produit</th>
+                            <th>Type</th>
+                            <th className="text-end">Quantité</th>
+                            <th className="text-end">Stock après</th>
+                            <th>Motif</th>
+                            <th>Par</th>
+                            <th />
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {movements === null && <tr><td colSpan="8" className="text-center text-muted py-4">Chargement…</td></tr>}
+                        {movements !== null && list.length === 0 && (
+                            <tr><td colSpan="8" className="text-center text-muted py-4">
+                                {movements.length === 0 ? "Aucun mouvement pour l'instant. Ajoutez une réception ou un inventaire." : "Aucun mouvement ne correspond aux filtres."}
+                            </td></tr>
+                        )}
+                        {list.map(m => (
+                            <tr key={m.id}>
+                                <td className="text-nowrap small">{formatDate(m.movementDate)}</td>
+                                <td><strong>{m.productName}</strong>{m.productReference && <small className="d-block text-muted">{m.productReference}</small>}</td>
+                                <td><span className={`sm-badge ${TYPES[m.type]?.cls || ""}`}>{TYPES[m.type]?.short || m.type}</span></td>
+                                <td className={`text-end fw-bold ${m.quantity >= 0 ? "text-success" : "text-danger"}`}>{m.quantity > 0 ? `+${m.quantity}` : m.quantity}</td>
+                                <td className="text-end">{m.stockAfter}</td>
+                                <td className="small">{m.reason || <span className="text-muted">—</span>}</td>
+                                <td className="small">{m.adminName || <span className="text-muted">Système</span>}</td>
+                                <td className="text-end">
+                                    <button className="btn btn-sm btn-outline-danger" onClick={() => remove(m)} aria-label="Supprimer la ligne"><FaTrash /></button>
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    );
 }
 
 export default StockMovement;

@@ -1,0 +1,49 @@
+.ez-brand{
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--olive-night);
+}
+
+.ez-brand.light{
+  color: var(--chaux);
+}
+
+.ez-brand-mark{
+  color: var(--olive);
+  display: inline-flex;
+}
+
+.ez-brand.light .ez-brand-mark{
+  color: var(--olive-tint);
+}
+
+.ez-brand-logo{
+  height: 40px;
+  width: auto;
+  object-fit: contain;
+}
+
+.ez-brand-text{
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  line-height: 1;
+}
+
+.ez-brand-name{
+  font-family: var(--font-display);
+  font-size: 25px;
+  letter-spacing: .02em;
+}
+
+.ez-brand-ar{
+  font-family: var(--font-arabic);
+  font-size: 17px;
+  color: var(--gold);
+}
+
+.ez-brand.light .ez-brand-ar{
+  color: var(--gold-light);
+}

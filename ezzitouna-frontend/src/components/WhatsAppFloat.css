@@ -1,0 +1,17 @@
+.wa-float {
+    position: fixed; right: 88px; bottom: 26px; z-index: 40;
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 12px 18px 12px 14px;
+    border-radius: 999px;
+    background: #1F8F4E; color: #fff;
+    font-weight: 700; font-size: .92rem; text-decoration: none;
+    box-shadow: 0 12px 30px rgba(16, 70, 38, .35);
+    transition: transform .2s, box-shadow .2s;
+}
+.wa-float svg { font-size: 1.5rem; }
+.wa-float:hover { color: #fff; transform: translateY(-2px); box-shadow: 0 16px 36px rgba(16, 70, 38, .42); }
+@media (max-width: 600px) {
+    .wa-float span { display: none; }
+    .wa-float { padding: 14px; }
+}
+@media print { .wa-float { display: none; } }

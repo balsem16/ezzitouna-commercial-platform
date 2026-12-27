@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface OrderRepository
         extends JpaRepository<Order, Long> {
@@ -97,6 +98,8 @@ public interface OrderRepository
         AND (
             LOWER(o.nom) LIKE LOWER(CONCAT('%', :keyword, '%'))
             OR LOWER(o.prenom) LIKE LOWER(CONCAT('%', :keyword, '%'))
+            OR LOWER(o.reference) LIKE LOWER(CONCAT('%', :keyword, '%'))
+            OR o.telephone LIKE CONCAT('%', :keyword, '%')
         )
         ORDER BY o.completedDate DESC, o.dateCommande DESC
     """)
@@ -117,5 +120,47 @@ public interface OrderRepository
         WHERE UPPER(o.status) = 'LIVREE'
     """)
     Double calculateGlobalRevenue();
+
+
+
+    // =========================================================
+    // REFERENCE
+    // =========================================================
+
+    boolean existsByReference(String reference);
+
+    Optional<Order> findByReferenceIgnoreCase(String reference);
+
+    // ---------------- livreurs ----------------
+
+    long countByCourierIdAndStatusIn(Long courierId, java.util.Collection<String> statuses);
+
+    List<Order> findByCourierIdOrderByDateCommandeDesc(Long courierId);
+
+    // ---------------- comptes clients ----------------
+
+    List<Order> findByCustomerIdOrderByDateCommandeDesc(Long customerId);
+
+    @org.springframework.data.jpa.repository.Modifying
+    @Query("UPDATE Order o SET o.courier = null WHERE o.courier.id = :courierId")
+    void clearCourier(@Param("courierId") Long courierId);
+
+    List<Order> findByReferenceIsNull();
+
+
+    // =========================================================
+    // ANTI-SPAM / RESUME
+    // =========================================================
+
+    long countByTelephoneAndStatus(String telephone, String status);
+
+    long countByAdminIsNullAndStatusIn(List<String> statuses);
+
+    long countByStatus(String status);
+
+    @Query("SELECT COALESCE(MAX(o.id), 0) FROM Order o")
+    Long findMaxId();
+
+    List<Order> findTop6ByOrderByDateCommandeDesc();
 
 }

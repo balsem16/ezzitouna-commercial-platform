@@ -90,17 +90,15 @@ public class StockMovementService {
         }
 
 
-        if (quantity == null || quantity <= 0) {
-
-            throw new RuntimeException(
-                    "Quantity must be greater than 0."
-            );
-
-        }
-
-
         String movementType =
                 type.trim().toUpperCase();
+
+        // ADJUSTED = inventaire : la quantité est le stock réel compté (0 accepté)
+        if (quantity == null || quantity < 0 || (quantity == 0 && !movementType.equals("ADJUSTED"))) {
+            throw new RuntimeException(
+                    "La quantité doit être supérieure à 0."
+            );
+        }
 
 
         // =====================================================
@@ -130,7 +128,7 @@ public class StockMovementService {
                         .findById(productId)
                         .orElseThrow(() ->
                                 new RuntimeException(
-                                        "Product not found: "
+                                        "Produit introuvable : "
                                                 + productId
                                 )
                         );
@@ -159,7 +157,10 @@ public class StockMovementService {
         int movementQuantity;
 
 
-        if (movementType.equals("ADDED")
+        if (movementType.equals("ADJUSTED")) {
+            movementQuantity = quantity - currentStock;
+        }
+        else if (movementType.equals("ADDED")
                 || movementType.equals("RETURNED")) {
 
             movementQuantity = quantity;
@@ -183,7 +184,7 @@ public class StockMovementService {
         if (newStock < 0) {
 
             throw new RuntimeException(
-                    "Stock cannot be negative."
+                    "Stock insuffisant : il reste " + currentStock + " unité(s)."
             );
 
         }
@@ -261,6 +262,22 @@ public class StockMovementService {
 // =========================================================
 // DELETE MOVEMENT
 // =========================================================
+
+    /** Vue JSON d'un mouvement (sans objets Hibernate). */
+    public static java.util.Map<String, Object> view(StockMovement m) {
+        java.util.Map<String, Object> v = new java.util.LinkedHashMap<>();
+        v.put("id", m.getId());
+        v.put("type", m.getType());
+        v.put("quantity", m.getQuantity());
+        v.put("stockAfter", m.getStockAfter());
+        v.put("reason", m.getReason());
+        v.put("movementDate", m.getMovementDate());
+        v.put("productId", m.getProduct() != null ? m.getProduct().getId() : null);
+        v.put("productName", m.getProduct() != null ? m.getProduct().getName() : null);
+        v.put("productReference", m.getProduct() != null ? m.getProduct().getReference() : null);
+        v.put("adminName", m.getAdmin() != null ? m.getAdmin().getUsername() : null);
+        return v;
+    }
 
     @Transactional
     public void deleteMovement(Long id) {

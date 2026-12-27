@@ -5,6 +5,7 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
@@ -16,8 +17,13 @@ public class JwtService {
 
 
 
-    private final String SECRET_KEY =
-            "ezzitounaCommercialPlatformSecretKeyAuthentication2026SecureKey";
+    // Clé lue depuis application.properties / variable d'environnement JWT_SECRET
+    @Value("${app.jwt.secret}")
+    private String SECRET_KEY;
+
+    // Durée de validité du token (ms) - 24h par défaut
+    @Value("${app.jwt.expiration-ms:86400000}")
+    private long expirationMs;
 
 
 
@@ -52,7 +58,7 @@ public class JwtService {
                         new Date(
                                 System.currentTimeMillis()
                                         +
-                                        86400000
+                                        expirationMs
                         )
 
                 )

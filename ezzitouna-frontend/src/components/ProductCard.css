@@ -1,0 +1,142 @@
+.ez-card{
+  background: var(--chaux);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  padding: 10px 10px 14px;
+  cursor: pointer;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.ez-card:hover,
+.ez-card:focus-visible{
+  border-color: var(--sage);
+  box-shadow: var(--shadow);
+}
+
+/* Image dans un arc, comme une fenêtre de la médina */
+.ez-card-img{
+  position: relative;
+  aspect-ratio: 1 / 1.05;
+  border-radius: 140px 140px var(--radius-m) var(--radius-m);
+  background: radial-gradient(circle at 50% 35%, #FFFFFF 0%, #ECEFE2 70%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.ez-card-img img{
+  width: 74%;
+  height: 74%;
+  object-fit: contain;
+  transition: transform .4s ease;
+}
+
+.ez-card:hover .ez-card-img img{
+  transform: scale(1.04);
+}
+
+.ez-card-promo{
+  position: absolute;
+  top: 18%;
+  right: 10px;
+  background: var(--gold-light);
+  color: var(--olive-night);
+  font-weight: 800;
+  font-size: 12px;
+  padding: 4px 9px;
+  border-radius: 20px;
+}
+
+.ez-card-tag{
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  background: rgba(30, 42, 23, .82);
+  color: var(--chaux);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+
+.ez-card-body{
+  padding: 14px 8px 0;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.ez-card-category{
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.ez-card-title{
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--olive-night);
+  margin: 2px 0 14px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.35;
+}
+
+.ez-card-footer{
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ez-card-price strong{
+  white-space: nowrap;
+  color: var(--olive-night);
+  font-size: 17px;
+  font-weight: 800;
+  display: block;
+  line-height: 1.2;
+}
+
+.ez-card-price del{
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.ez-card-add{
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: none;
+  background: var(--olive);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  transition: background .15s;
+  flex-shrink: 0;
+}
+
+.ez-card-add:hover:not(:disabled){
+  background: var(--olive-night);
+}
+
+.ez-card-add:disabled{
+  background: var(--line);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.ez-card-tag.out{
+  background: var(--chaux);
+  color: var(--danger);
+  border: 1px solid #E8C9C1;
+}

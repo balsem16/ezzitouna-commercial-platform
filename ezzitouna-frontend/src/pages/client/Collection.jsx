@@ -1,915 +1,313 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { FaSearch, FaSlidersH, FaTimes } from "react-icons/fa";
 import api from "../../api/axios";
-import { useCart } from "../../context/CartContext";
-
-import { ToastContainer, toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
-
+import ProductCard from "../../components/ProductCard";
+import { effectivePrice, isPromotionActive } from "../../utils/orders";
 import "./Collection.css";
+
+const PAGE_SIZE = 12;
+
+const SORTS = {
+    pertinence: "Pertinence",
+    "prix-asc": "Prix croissant",
+    "prix-desc": "Prix décroissant",
+    nom: "Nom (A à Z)",
+    nouveautes: "Nouveautés"
+};
 
 
 function Collection() {
 
+    const [params, setParams] = useSearchParams();
 
-    const navigate = useNavigate();
+    const [products, setProducts] = useState([]);
+    const [categories, setCategories] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+    const [filtersOpen, setFiltersOpen] = useState(false);
 
-    const { addToCart } = useCart();
+    // Les filtres vivent dans l'URL : on peut partager un lien filtré
+    const search = params.get("q") || "";
+    const category = params.get("categorie") || "";
+    const sort = params.get("tri") || "pertinence";
+    const inStock = params.get("stock") === "1";
+    const promoOnly = params.get("promo") === "1";
+    const maxPrice = Number(params.get("max")) || 0;
+    const page = Math.max(1, Number(params.get("page")) || 1);
 
-
-    const [products,setProducts] = useState([]);
-
-    const [categories,setCategories] = useState([]);
-
-
-    const [loading,setLoading] = useState(true);
-
-    const [error,setError] = useState("");
-
-
-    const [search,setSearch] = useState("");
-
-    const [category,setCategory] = useState("ALL");
-
-    const [sort,setSort] = useState("default");
-
-
-    const [favorites,setFavorites] = useState([]);
-
-
-    const [currentPage,setCurrentPage] = useState(1);
-
-
-    const productsPerPage = 6;
-
-
-
-    useEffect(()=>{
-
-        loadProducts();
-        loadCategories();
-
-    },[]);
-
-
-
-    useEffect(()=>{
-
-        setCurrentPage(1);
-
-    },[search,category,sort]);
-
-
-
-
-    const loadProducts = async()=>{
-
-
-        try{
-
-            setLoading(true);
-
-            const response =
-            await api.get("/products");
-
-
-            setProducts(response.data);
-
-
-        }catch(error){
-
-            setError(
-                "Impossible de charger les produits"
-            );
-
-        }finally{
-
-            setLoading(false);
-
-        }
-
+    const setParam = (key, value) => {
+        const next = new URLSearchParams(params);
+        if (value === "" || value === false || value == null || value === 0) next.delete(key);
+        else next.set(key, value === true ? "1" : String(value));
+        if (key !== "page") next.delete("page");
+        setParams(next, { replace: true });
     };
 
 
-
-
-
-    const loadCategories = async()=>{
-
-
-        try{
-
-
-            const response =
-            await api.get("/categories");
-
-
-            setCategories(response.data);
-
-
-        }catch(error){
-
-            console.log(error);
-
-        }
-
-
-    };
-
-
-
-
-
-
-    const toggleFavorite=(id)=>{
-
-
-        if(favorites.includes(id)){
-
-
-            setFavorites(
-                favorites.filter(
-                    item=>item!==id
-                )
-            );
-
-
-        }else{
-
-
-            setFavorites([
-                ...favorites,
-                id
-            ]);
-
-
-        }
-
-
-    };
-
-
-
-
-
-
-
-    const filteredProducts = [...products]
-
-    .filter(product=>{
-
-
-        const matchName =
-        product.name
-        ?.toLowerCase()
-        .includes(
-            search.toLowerCase()
-        );
-
-
-
-        const matchCategory =
-
-        category==="ALL"
-
-        ||
-
-        product.category?.id?.toString()
-        ===category;
-
-
-
-        return matchName && matchCategory;
-
-
-    })
-
-
-
-    .sort((a,b)=>{
-
-
-        switch(sort){
-
-
-            case "priceAsc":
-                return a.price-b.price;
-
-
-            case "priceDesc":
-                return b.price-a.price;
-
-
-            case "nameAsc":
-                return a.name.localeCompare(b.name);
-
-
-            case "nameDesc":
-                return b.name.localeCompare(a.name);
-
-
+    useEffect(() => {
+
+        Promise.all([api.get("/products"), api.get("/categories")])
+            .then(([p, c]) => {
+                setProducts(p.data || []);
+                setCategories(c.data || []);
+            })
+            .catch(() => setError("Le catalogue n'a pas pu être chargé. Vérifiez votre connexion puis rechargez la page."))
+            .finally(() => setLoading(false));
+
+    }, []);
+
+
+    // Recherche intelligente (fautes de frappe, darija, synonymes) : classement du serveur
+    const [smart, setSmart] = useState({ q: "", ids: null, didYouMean: null });
+    useEffect(() => {
+        const q = search.trim();
+        if (q.length < 2) return;
+        let alive = true;
+        const t = setTimeout(() => {
+            api.get("/ai/search", { params: { q, limit: 50 } })
+                .then(r => {
+                    if (!alive) return;
+                    setSmart({ q, ids: (r.data?.results || []).map(x => x.id), didYouMean: r.data?.didYouMean || null });
+                })
+                .catch(() => { if (alive) setSmart({ q, ids: null, didYouMean: null }); });
+        }, 250);
+        return () => { alive = false; clearTimeout(t); };
+    }, [search]);
+
+    const priceCeiling = useMemo(
+        () => Math.ceil(Math.max(0, ...products.map(p => Number(p.price) || 0))),
+        [products]
+    );
+
+    const filtered = useMemo(() => {
+
+        const q = search.trim().toLowerCase();
+
+        // Résultats de la recherche intelligente si disponibles pour cette requête
+        const smartIds = smart.q === search.trim() && smart.ids ? smart.ids : null;
+        const rank = smartIds ? new Map(smartIds.map((id, i) => [id, i])) : null;
+
+        const list = products.filter(p => {
+            if (category && String(p.category?.id) !== category) return false;
+            if (inStock && (p.available === false || Number(p.quantity) <= 0)) return false;
+            if (promoOnly && !isPromotionActive(p)) return false;
+            if (maxPrice && effectivePrice(p) > maxPrice) return false;
+            if (q && rank && !rank.has(p.id)) return false;
+            if (q && !rank && ![p.name, p.description, p.reference, p.category?.name]
+                .some(v => String(v || "").toLowerCase().includes(q))) return false;
+            return true;
+        });
+
+        const byPrice = (a, b) => effectivePrice(a) - effectivePrice(b);
+
+        switch (sort) {
+            case "prix-asc": return list.sort(byPrice);
+            case "prix-desc": return list.sort((a, b) => byPrice(b, a));
+            case "nom": return list.sort((a, b) => String(a.name).localeCompare(String(b.name), "fr"));
+            case "nouveautes": return list.sort((a, b) => b.id - a.id);
             default:
-                return 0;
-
+                if (rank) return list.sort((a, b) => rank.get(a.id) - rank.get(b.id));
+                // disponibles d'abord
+                return list.sort((a, b) =>
+                    (Number(b.quantity) > 0) - (Number(a.quantity) > 0));
         }
 
+    }, [products, search, category, sort, inStock, promoOnly, maxPrice, smart]);
 
-    });
+    const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    const visible = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+    const activeCount = [category, inStock, promoOnly, maxPrice, search].filter(Boolean).length;
+    const currentCategory = categories.find(c => String(c.id) === category);
 
 
+    return (
 
+        <div className="ez-page collection">
 
+            <div className="collection-head">
 
+                <div className="ez-page-head">
+                    <h1>{currentCategory ? currentCategory.name : "Tous nos produits"}</h1>
+                    <p>
+                        {loading
+                            ? "Chargement du catalogue…"
+                            : `${filtered.length} produit${filtered.length > 1 ? "s" : ""}${activeCount ? " correspondent à vos filtres" : ""}.`}
+                    </p>
+                    {smart.didYouMean && smart.q === search.trim() && (
+                        <p className="did-you-mean">
+                            Résultats pour <strong>{smart.didYouMean}</strong> (recherche intelligente : fautes et darija comprises)
+                        </p>
+                    )}
+                </div>
 
+                <div className="collection-tools">
 
-    const totalPages =
-    Math.ceil(
-        filteredProducts.length /
-        productsPerPage
+                    <label className="search-box">
+                        <FaSearch aria-hidden="true" />
+                        <input
+                            type="search"
+                            placeholder="Rechercher (ex : zit zitoun, savon…)"
+                            value={search}
+                            onChange={e => setParam("q", e.target.value)}
+                            aria-label="Rechercher un produit"
+                        />
+                    </label>
+
+                    <select
+                        className="form-select"
+                        value={sort}
+                        onChange={e => setParam("tri", e.target.value === "pertinence" ? "" : e.target.value)}
+                        aria-label="Trier"
+                    >
+                        {Object.entries(SORTS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                    </select>
+
+                    <button className="btn btn-outline-success filters-toggle" onClick={() => setFiltersOpen(true)}>
+                        <FaSlidersH className="me-2" /> Filtres{activeCount ? ` (${activeCount})` : ""}
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div className="collection-body">
+
+                {/* ---------- FILTRES ---------- */}
+
+                <aside className={`filters ${filtersOpen ? "open" : ""}`} aria-label="Filtres">
+
+                    <div className="filters-mobile-head">
+                        <strong>Filtres</strong>
+                        <button onClick={() => setFiltersOpen(false)} aria-label="Fermer les filtres"><FaTimes /></button>
+                    </div>
+
+                    <div className="filter-group">
+                        <h4>Rayons</h4>
+                        <button
+                            className={`filter-cat ${!category ? "active" : ""}`}
+                            onClick={() => setParam("categorie", "")}
+                        >
+                            Tous les rayons
+                        </button>
+                        {categories.map(c => (
+                            <button
+                                key={c.id}
+                                className={`filter-cat ${category === String(c.id) ? "active" : ""}`}
+                                onClick={() => setParam("categorie", String(c.id))}
+                            >
+                                {c.name}
+                            </button>
+                        ))}
+                    </div>
+
+                    {priceCeiling > 0 && (
+                        <div className="filter-group">
+                            <h4>Prix maximum</h4>
+                            <input
+                                type="range"
+                                className="form-range"
+                                min="0"
+                                max={priceCeiling}
+                                step="1"
+                                value={maxPrice || priceCeiling}
+                                onChange={e => {
+                                    const v = Number(e.target.value);
+                                    setParam("max", v >= priceCeiling ? 0 : v);
+                                }}
+                            />
+                            <div className="range-value">
+                                {maxPrice ? `Jusqu'à ${maxPrice} DT` : "Tous les prix"}
+                            </div>
+                        </div>
+                    )}
+
+                    <div className="filter-group">
+                        <h4>Disponibilité</h4>
+                        <label className="form-check">
+                            <input
+                                type="checkbox"
+                                className="form-check-input"
+                                checked={inStock}
+                                onChange={e => setParam("stock", e.target.checked)}
+                            />
+                            <span className="form-check-label">En stock uniquement</span>
+                        </label>
+                        <label className="form-check">
+                            <input
+                                type="checkbox"
+                                className="form-check-input"
+                                checked={promoOnly}
+                                onChange={e => setParam("promo", e.target.checked)}
+                            />
+                            <span className="form-check-label">En promotion</span>
+                        </label>
+                    </div>
+
+                    {activeCount > 0 && (
+                        <button
+                            className="btn btn-link p-0 text-decoration-none"
+                            onClick={() => setParams({}, { replace: true })}
+                        >
+                            Effacer les filtres
+                        </button>
+                    )}
+
+                </aside>
+
+                {filtersOpen && <div className="filters-backdrop" onClick={() => setFiltersOpen(false)} />}
+
+                {/* ---------- RÉSULTATS ---------- */}
+
+                <section className="results">
+
+                    {error && <div className="alert alert-danger">{error}</div>}
+
+                    {loading ? (
+                        <div className="results-grid">
+                            {Array.from({ length: 8 }).map((_, i) => (
+                                <div key={i} className="ez-skeleton" style={{ height: 340 }} />
+                            ))}
+                        </div>
+                    ) : visible.length === 0 ? (
+                        <div className="empty-results">
+                            <h3>Aucun produit ne correspond</h3>
+                            <p>Essayez un autre mot, un autre rayon, ou effacez les filtres.</p>
+                            <button className="btn btn-success" onClick={() => setParams({}, { replace: true })}>
+                                Voir tous les produits
+                            </button>
+                        </div>
+                    ) : (
+                        <div className="results-grid">
+                            {visible.map(p => <ProductCard key={p.id} product={p} />)}
+                        </div>
+                    )}
+
+                    {pages > 1 && (
+                        <nav className="pager" aria-label="Pages">
+                            {Array.from({ length: pages }).map((_, i) => (
+                                <button
+                                    key={i}
+                                    className={page === i + 1 ? "active" : ""}
+                                    aria-current={page === i + 1 ? "page" : undefined}
+                                    onClick={() => {
+                                        setParam("page", i + 1 === 1 ? "" : i + 1);
+                                        window.scrollTo({ top: 0, behavior: "smooth" });
+                                    }}
+                                >
+                                    {i + 1}
+                                </button>
+                            ))}
+                        </nav>
+                    )}
+
+                </section>
+
+            </div>
+
+        </div>
     );
-
-
-
-    const indexLast =
-    currentPage * productsPerPage;
-
-
-
-    const indexFirst =
-    indexLast-productsPerPage;
-
-
-
-    const currentProducts =
-    filteredProducts.slice(
-        indexFirst,
-        indexLast
-    );
-
-
-
-
-
-
-
-return (
-
-<div>
-
-
-<ToastContainer position="top-right"/>
-
-
-
-
-
-{/* HERO */}
-
-<section className="collection-hero">
-
-
-<div className="container">
-
-
-<div className="row">
-
-
-<div className="col-lg-8">
-
-
-<h1>
-
-Notre Collection
-
-</h1>
-
-
-<p>
-
-Découvrez les produits Ezzitouna Commercial,
-une sélection de qualité adaptée aux professionnels
-et aux particuliers.
-
-</p>
-
-
-
-<button
-
-className="btn btn-dark"
-
-onClick={()=>{
-
-document
-.getElementById("products")
-.scrollIntoView({
-behavior:"smooth"
-});
-
-}}
-
->
-
-Explorer les produits
-
-</button>
-
-
-
-</div>
-
-
-</div>
-
-
-</div>
-
-
-</section>
-
-
-
-
-
-
-
-{/* PANIER */}
-
-
-<div className="container mt-4 text-end">
-
-
-<button
-
-className="btn btn-success"
-
-onClick={()=>navigate("/cart")}
-
->
-
-🛒 Voir mon panier
-
-</button>
-
-
-</div>
-
-
-
-
-
-
-
-
-{
-loading &&
-
-
-<div className="text-center mt-5">
-
-
-<div className="spinner-border text-success">
-
-</div>
-
-
-<p>
-
-Chargement...
-
-</p>
-
-
-</div>
-
-
 }
-
-
-
-
-
-
-
-{
-error &&
-
-
-<div className="container mt-4">
-
-
-<div className="alert alert-danger">
-
-{error}
-
-</div>
-
-
-</div>
-
-
-}
-
-
-
-
-
-
-
-
-
-{
-
-!loading &&
-
-
-<div className="container mt-5">
-
-
-
-
-
-{/* FILTRES */}
-
-
-<div className="row g-3 mb-4">
-
-
-<div className="col-md-4">
-
-
-<input
-
-className="form-control"
-
-placeholder="🔎 Rechercher..."
-
-value={search}
-
-onChange={(e)=>
-setSearch(e.target.value)
-}
-
-/>
-
-
-</div>
-
-
-
-
-
-<div className="col-md-4">
-
-
-<select
-
-className="form-select"
-
-value={category}
-
-onChange={(e)=>
-setCategory(e.target.value)
-}
-
->
-
-
-<option value="ALL">
-
-Toutes les catégories
-
-</option>
-
-
-{
-
-categories.map(cat=>(
-
-
-<option
-
-key={cat.id}
-
-value={cat.id}
-
->
-
-{cat.name}
-
-</option>
-
-
-))
-
-
-}
-
-
-</select>
-
-
-</div>
-
-
-
-
-
-
-<div className="col-md-4">
-
-
-<select
-
-className="form-select"
-
-value={sort}
-
-onChange={(e)=>
-setSort(e.target.value)
-}
-
->
-
-
-<option value="default">
-
-Trier par
-
-</option>
-
-
-<option value="priceAsc">
-
-Prix croissant
-
-</option>
-
-
-<option value="priceDesc">
-
-Prix décroissant
-
-</option>
-
-
-<option value="nameAsc">
-
-Nom A-Z
-
-</option>
-
-
-<option value="nameDesc">
-
-Nom Z-A
-
-</option>
-
-
-</select>
-
-
-</div>
-
-
-</div>
-
-
-
-
-
-
-
-<h5 className="mb-4">
-
-{filteredProducts.length} produit(s)
-
-</h5>
-
-
-
-
-
-
-
-{/* PRODUITS */}
-
-
-<div id="products" className="row">
-
-
-
-{
-
-currentProducts.map(product=>(
-
-
-<div
-
-className="col-lg-4 col-md-6 mb-4"
-
-key={product.id}
-
->
-
-
-<div className="card shadow-sm h-100 border-0 product-card">
-
-
-
-<img
-
-src={
-product.image
-?
-`http://localhost:8081/products/images/${product.image}`
-:
-"/no-image.png"
-}
-
-className="card-img-top"
-
-height="250"
-
-style={{
-objectFit:"cover"
-}}
-
-alt={product.name}
-
-/>
-
-
-
-
-
-<div className="card-body d-flex flex-column">
-
-
-<div className="d-flex justify-content-between">
-
-
-<h5>
-
-{product.name}
-
-</h5>
-
-
-
-<button
-
-className="btn btn-light"
-
-onClick={()=>
-toggleFavorite(product.id)
-}
-
->
-
-{
-
-favorites.includes(product.id)
-?
-"❤️"
-:
-"🤍"
-
-}
-
-
-</button>
-
-
-</div>
-
-
-
-
-
-<p>
-
-{product.description}
-
-</p>
-
-
-
-
-<h5 className="text-success">
-
-{product.price} DT
-
-</h5>
-
-
-
-
-
-{
-
-product.quantity>0
-
-?
-
-<p className="text-success">
-
-Disponible ({product.quantity})
-
-</p>
-
-:
-
-<p className="text-danger">
-
-Rupture de stock
-
-</p>
-
-}
-
-
-
-
-
-<div className="mt-auto">
-
-
-<button
-
-className="btn btn-success me-2"
-
-onClick={()=>
-navigate(`/product/${product.id}`)
-}
-
->
-
-Voir détails
-
-</button>
-
-
-
-
-
-<button
-
-className="btn btn-outline-success"
-
-disabled={product.quantity<=0}
-
-onClick={()=>{
-
-addToCart(product);
-
-toast.success(
-"Produit ajouté au panier"
-);
-
-}}
-
->
-
-Ajouter
-
-</button>
-
-
-</div>
-
-
-
-</div>
-
-
-</div>
-
-
-</div>
-
-
-))
-
-
-}
-
-
-
-</div>
-
-
-
-
-
-
-
-{/* PAGINATION */}
-
-
-{
-
-totalPages>1 &&
-
-
-<div className="d-flex justify-content-center gap-2 mb-5">
-
-
-<button
-
-className="btn btn-outline-success"
-
-disabled={currentPage===1}
-
-onClick={()=>
-setCurrentPage(currentPage-1)
-}
-
->
-
-◀
-
-</button>
-
-
-
-{
-
-Array.from(
-{length:totalPages},
-(_,index)=>(
-
-
-<button
-
-key={index}
-
-className={
-currentPage===index+1
-?
-"btn btn-success"
-:
-"btn btn-outline-success"
-}
-
-onClick={()=>
-setCurrentPage(index+1)
-}
-
->
-
-{index+1}
-
-</button>
-
-
-))
-
-
-}
-
-
-
-
-<button
-
-className="btn btn-outline-success"
-
-disabled={currentPage===totalPages}
-
-onClick={()=>
-setCurrentPage(currentPage+1)
-}
-
->
-
-▶
-
-</button>
-
-
-</div>
-
-
-}
-
-
-
-
-</div>
-
-
-}
-
-
-</div>
-
-
-);
-
-
-}
-
 
 export default Collection;

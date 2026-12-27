@@ -1,0 +1,29 @@
+# Secrets (ne jamais envoyer sur GitHub)
+.env
+*.env
+local.env
+!.env.example
+
+# Backend
+ezzitouna-backend/target/
+ezzitouna-backend/images/
+*.log
+
+# Frontend
+ezzitouna-frontend/node_modules/
+ezzitouna-frontend/dist/
+ezzitouna-frontend/.env
+
+# Notebook
+notebooks/.ipynb_checkpoints/
+notebooks/data/*.csv
+!notebooks/data/.gitkeep
+
+# Éditeurs / système
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Fichier créé par erreur à la racine (pas de package.json ici)
+/package-lock.json

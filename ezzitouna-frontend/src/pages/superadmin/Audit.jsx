@@ -28,9 +28,6 @@ function Audit() {
             );
 
 
-            console.log("AUDIT LOGS :", res.data);
-
-
             setLogs(res.data);
 
         }
@@ -43,13 +40,14 @@ function Audit() {
     };
 
 
+
+
+
+    // Chargement initial, lancé juste après le premier affichage
     useEffect(() => {
-
-        loadLogs();
-
-    }, []);
-
-
+        const timer = setTimeout(() => { loadLogs(); }, 0);
+        return () => clearTimeout(timer);
+    }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
     return (
 
