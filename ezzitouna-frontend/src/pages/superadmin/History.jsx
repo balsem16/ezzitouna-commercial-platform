@@ -51,11 +51,6 @@ function History() {
     // INITIAL LOAD
     // =========================
 
-    useEffect(() => {
-
-        loadHistory();
-
-    }, []);
 
 
     // =========================
@@ -138,6 +133,12 @@ function History() {
 
     };
 
+
+    // Chargement initial, lancé juste après le premier affichage
+    useEffect(() => {
+        const timer = setTimeout(() => { loadHistory(); }, 0);
+        return () => clearTimeout(timer);
+    }, []);
 
     return (
 

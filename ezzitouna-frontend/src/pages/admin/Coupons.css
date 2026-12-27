@@ -1,0 +1,14 @@
+.cp-code {
+    font-family: ui-monospace, Consolas, monospace;
+    font-weight: 700; letter-spacing: .04em;
+    padding: 3px 10px; border-radius: 8px;
+    background: var(--olive-tint); color: var(--olive-night);
+    border: 1px dashed var(--olive);
+}
+.cp-status { padding: 3px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; }
+.cp-status.on { background: var(--olive-tint); color: var(--olive); }
+.cp-status.soon { background: #e1ebf3; color: var(--sky); }
+.cp-status.off { background: #eeebe0; color: var(--muted); }
+.cp-form { display: grid; gap: 14px; }
+.cp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 520px) { .cp-row { grid-template-columns: 1fr; } }

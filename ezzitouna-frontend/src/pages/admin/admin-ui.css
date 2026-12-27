@@ -1,0 +1,127 @@
+/* =========================================================
+   Interface d'administration — briques communes
+   (chargé par AdminLayout : s'applique aussi aux anciennes pages)
+========================================================= */
+
+/* ---------- Nouvelles pages ---------- */
+
+.adm { display: grid; gap: 22px; }
+
+.adm-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.adm-head h1 { font-size: clamp(1.8rem, 3vw, 2.3rem); margin: 0 0 4px; }
+.adm-head p { margin: 0; color: var(--muted); max-width: 70ch; }
+.adm-head-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.adm-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    box-shadow: var(--shadow);
+}
+.adm-card-pad { padding: 24px; }
+.adm-card h2 { font-size: 1.35rem; }
+
+.adm-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+.adm-tabs {
+    display: inline-flex; gap: 4px; padding: 4px;
+    background: #fff; border: 1px solid var(--line); border-radius: 999px;
+}
+.adm-tabs button {
+    border: 0; background: none; padding: 7px 16px; border-radius: 999px;
+    font-weight: 600; font-size: .88rem; color: var(--muted);
+    display: inline-flex; align-items: center; gap: 6px;
+}
+.adm-tabs button.active { background: var(--olive-night); color: #fff; }
+.adm-tabs button span {
+    background: var(--gold); color: #fff; border-radius: 10px; padding: 0 7px; font-size: .72rem;
+}
+
+.adm-search {
+    display: flex; align-items: center; gap: 8px;
+    background: #fff; border: 1px solid var(--line); border-radius: 999px;
+    padding: 0 16px; min-width: min(320px, 100%);
+}
+.adm-search svg { color: var(--muted); flex: none; }
+.adm-search input { border: 0; outline: 0; background: none; padding: 10px 0; width: 100%; }
+.adm-search:focus-within { border-color: var(--olive); box-shadow: 0 0 0 3px var(--olive-tint); }
+
+/* ---------- Habillage des pages Bootstrap existantes ---------- */
+
+.admin-content > div > h1,
+.admin-content > div > h2,
+.admin-content .container > h1,
+.admin-content .container-fluid > h2,
+.admin-content .container-fluid h2.mb-1,
+.admin-content .d-flex > h2 {
+    font-family: var(--font-display);
+    font-size: clamp(1.7rem, 3vw, 2.2rem);
+    color: var(--olive-night);
+}
+
+.admin-content .container,
+.admin-content .container-fluid { max-width: none; padding-left: 0; padding-right: 0; margin-top: 0 !important; }
+
+.admin-content .card {
+    background: #fff;
+    border: 1px solid var(--line) !important;
+    border-radius: var(--radius-l);
+    box-shadow: var(--shadow) !important;
+}
+.admin-content .card.bg-light,
+.admin-content .card.bg-opacity-10 { box-shadow: none !important; }
+.admin-content .card h3 { font-size: 1.3rem; }
+
+.admin-content .table-responsive,
+.admin-content table.table {
+    background: #fff;
+    border-radius: var(--radius-m);
+}
+.admin-content .table-responsive {
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    overflow: auto;
+}
+.admin-content .card .table-responsive { border: 0; box-shadow: none; }
+
+.admin-content .table { --bs-table-bg: transparent; margin-bottom: 0; }
+.admin-content .table > :not(caption) > * > * { padding: .85rem .9rem; border-color: var(--line); }
+.admin-content .table-bordered > :not(caption) > * > * { border-width: 0 0 1px; }
+.admin-content .table-bordered { border: 0; }
+
+.admin-content .table thead th,
+.admin-content .table-dark th,
+.admin-content .table .table-dark > * {
+    --bs-table-bg: var(--lin);
+    --bs-table-color: var(--muted);
+    background: var(--lin) !important;
+    color: var(--muted) !important;
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .02em;
+    border-color: var(--line) !important;
+    white-space: nowrap;
+}
+.admin-content .table-hover > tbody > tr:hover > * { --bs-table-bg-state: #F6F7EE; }
+
+.admin-content .table img { border-radius: 10px; object-fit: cover; }
+
+.admin-content .btn-sm { border-radius: 999px; padding: .3rem .8rem; font-weight: 600; }
+.admin-content .btn-secondary {
+    background: #fff; color: var(--ink); border: 1px solid var(--line);
+}
+.admin-content .btn-secondary:hover { background: var(--lin); color: var(--ink); }
+
+.admin-content .modal.d-block { background: rgba(30, 42, 23, .45); backdrop-filter: blur(2px); }
+.admin-content .modal-header { border-bottom-color: var(--line); padding: 18px 24px; }
+.admin-content .modal-header .modal-title,
+.admin-content .modal-header h5 { font-family: var(--font-display); font-weight: 400; font-size: 1.35rem; }
+.admin-content .modal-body { padding: 22px 24px; }
+.admin-content .modal-footer { border-top-color: var(--line); padding: 14px 24px; }
+
+.admin-content .input-group-text { background: var(--lin); border-color: var(--line); }
+.admin-content .badge.bg-secondary { background: #E4E1D3 !important; color: var(--ink); }
+
+@media print {
+    .admin-content .card, .admin-content .table-responsive { box-shadow: none !important; }
+}

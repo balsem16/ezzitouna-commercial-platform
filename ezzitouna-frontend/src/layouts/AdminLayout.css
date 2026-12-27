@@ -1,0 +1,172 @@
+/* =========================================================
+   ESPACE ADMIN — structure et styles communs
+========================================================= */
+
+.admin-shell{
+  min-height: 100vh;
+  background: var(--lin);
+}
+
+.admin-main{
+  margin-left: 260px;
+  min-height: 100vh;
+}
+
+.admin-top{
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 32px;
+  background: rgba(241, 238, 226, .9);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+
+.admin-title{
+  display: block;
+  font-family: var(--font-display);
+  font-size: 22px;
+  color: var(--olive-night);
+  line-height: 1.1;
+}
+
+.admin-date{
+  font-size: 13px;
+  color: var(--muted);
+  text-transform: capitalize;
+}
+
+.admin-top-actions{
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-account{
+  width: 42px; height: 42px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--olive-night);
+  color: #fff;
+  text-decoration: none;
+}
+.admin-account:hover{ background: var(--olive); color: #fff; }
+
+@media (max-width: 640px){
+  .admin-site{ display: none !important; }
+}
+
+.admin-site{
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--olive);
+  text-decoration: none;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--chaux);
+}
+
+.admin-site svg{
+  font-size: 11px;
+}
+
+.admin-burger{
+  display: none;
+  border: none;
+  background: transparent;
+  font-size: 20px;
+  color: var(--olive-night);
+}
+
+.admin-content{
+  padding: 28px 32px 56px;
+  max-width: 1500px;
+}
+
+.admin-backdrop{
+  display: none;
+}
+
+/* Les pages admin avaient leur propre marge : on l'harmonise */
+.admin-content > .dashboard,
+.admin-content > .insights-page{
+  padding: 0;
+}
+
+/* Titres internes aux pages (le titre est déjà dans la barre du haut) */
+.admin-content h1,
+.admin-content h2{
+  font-size: 1.8rem;
+}
+
+/* Tableaux et cartes Bootstrap des pages admin */
+.admin-content .card{
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--chaux);
+}
+
+.admin-content .table{
+  background: var(--chaux);
+  border-radius: var(--radius-m);
+  overflow: hidden;
+}
+
+.admin-content .table > thead > tr > th{
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  background: #EAE7D9;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.admin-content .table-dark > tr > th,
+.admin-content thead.table-dark th{
+  background: var(--olive-night);
+  color: var(--chaux);
+}
+
+.admin-content .table-bordered > :not(caption) > * > *{
+  border-color: var(--line);
+}
+
+@media (max-width: 992px){
+
+  .admin-main{
+    margin-left: 0;
+  }
+
+  .admin-burger{
+    display: inline-flex;
+  }
+
+  .admin-top{
+    padding: 0 16px;
+  }
+
+  .admin-content{
+    padding: 20px 16px 48px;
+  }
+
+  .admin-backdrop{
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(30, 42, 23, .4);
+    z-index: 1030;
+  }
+
+  .admin-date{
+    display: none;
+  }
+}

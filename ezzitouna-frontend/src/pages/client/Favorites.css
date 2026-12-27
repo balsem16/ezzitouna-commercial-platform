@@ -1,0 +1,2 @@
+.fav-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.fav-empty-icon { font-size: 2rem; color: var(--sage); margin-bottom: 12px; }

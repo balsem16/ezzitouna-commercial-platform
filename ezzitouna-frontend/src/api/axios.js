@@ -1,233 +1,79 @@
 import axios from "axios";
+import AuthService from "../services/AuthService";
 
+// URL du backend : modifiable via le fichier .env (VITE_API_URL)
 const api = axios.create({
 
-    baseURL: "http://localhost:8081"
+    baseURL: import.meta.env.VITE_API_URL || "http://localhost:8081",
+
+    timeout: 20000
 
 });
 
 
 // ==============================
-// REQUEST INTERCEPTOR
+// REQUEST : ajoute le token JWT
 // ==============================
 
-api.interceptors.request.use(
+api.interceptors.request.use((config) => {
 
-    (config) => {
+    const token = AuthService.getToken();
 
-
-        const token = localStorage.getItem("token");
-
-
-        console.log("==============================");
-
-        console.log(
-            "REQUEST :",
-            config.method?.toUpperCase(),
-            config.url
-        );
-
-
-        if (token) {
-
-
-            config.headers = config.headers || {};
-
-
-            config.headers.Authorization =
-                `Bearer ${token}`;
-
-
-            console.log(
-                "Authorization Header Added"
-            );
-
-
-        } else {
-
-
-            console.log(
-                "No Token Found"
-            );
-
-
-        }
-
-
-
-        // JSON requests
-
-        if (!(config.data instanceof FormData)) {
-
-
-            config.headers["Content-Type"] =
-                "application/json";
-
-
-        }
-
-
-
-        // Image upload
-
-        if (config.data instanceof FormData) {
-
-
-            delete config.headers["Content-Type"];
-
-
-        }
-
-
-
-        return config;
-
-
-    },
-
-
-    (error) => {
-
-
-        console.error(
-            "Request Error :",
-            error
-        );
-
-
-        return Promise.reject(error);
-
-
+    if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
     }
 
-);
+    // FormData (upload image) : le navigateur met le bon Content-Type
+    if (config.data instanceof FormData) {
+        delete config.headers["Content-Type"];
+    } else {
+        config.headers["Content-Type"] = "application/json";
+    }
 
+    return config;
+});
 
 
 // ==============================
-// RESPONSE INTERCEPTOR
+// RESPONSE : session expirée
 // ==============================
+
+let redirecting = false;
 
 api.interceptors.response.use(
 
-
-    (response) => {
-
-
-        console.log(
-
-            "SUCCESS :",
-
-            response.status,
-
-            response.config.url
-
-        );
-
-
-        return response;
-
-
-    },
-
+    (response) => response,
 
     (error) => {
 
+        const status = error.response?.status;
 
-        if(error.response) {
+        // Token expiré ou invalide -> retour au login
+        // (403 avec un token encore valide = simple manque de droits)
+        const hadToken = !!AuthService.getToken();
 
+        if (
+            hadToken &&
+            (status === 401 || (status === 403 && !AuthService.isAuthenticated())) &&
+            !redirecting
+        ) {
 
-            const status =
-                error.response.status;
+            redirecting = true;
 
+            AuthService.logout();
 
-            const data =
-                error.response.data;
-
-
-
-            // ==========================
-            // PRODUCT EXISTS IN ORDERS
-            // ==========================
-
-            if(status === 409) {
-
-
-                // No console message here.
-                // The error is handled by deleteProduct catch.
-
-
-            }
-
-
-
-            // ==========================
-            // UNAUTHORIZED
-            // ==========================
-
-            else if(
-                status === 401 ||
-                status === 403
-            ) {
-
-
-                console.warn(
-                    "Unauthorized request"
-                );
-
-
-            }
-
-
-
-            // ==========================
-            // OTHER ERRORS
-            // ==========================
-
-            else {
-
-
-                console.error(
-                    "ERROR URL :",
-                    error.config?.url
-                );
-
-
-                console.error(
-                    "STATUS :",
-                    status
-                );
-
-
-                console.error(
-                    "DATA :",
-                    data
-                );
-
-
-            }
-
-
-
-        } else {
-
-
-            console.error(
-                "Server not reachable"
-            );
-
-
+            window.location.href = "/login?expired=1";
         }
 
-
+        if (!error.response) {
+            console.error("Serveur injoignable :", error.config?.url);
+        } else if (status >= 500) {
+            console.error("Erreur serveur :", status, error.config?.url, error.response.data);
+        }
 
         return Promise.reject(error);
-
-
     }
-
 );
-
 
 
 export default api;

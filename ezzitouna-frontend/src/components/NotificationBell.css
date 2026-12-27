@@ -1,0 +1,100 @@
+.nbell { position: relative; }
+
+.nbell-btn {
+    position: relative;
+    width: 42px; height: 42px;
+    display: grid; place-items: center;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--olive-night);
+    font-size: 1.05rem;
+    transition: background .2s, border-color .2s;
+}
+.nbell-btn:hover { background: var(--olive-tint); border-color: var(--sage); }
+.nbell-btn.has svg { animation: nbell-ring 1.2s ease-in-out 2; transform-origin: 50% 0; }
+
+@keyframes nbell-ring {
+    0%, 100% { transform: rotate(0); }
+    15% { transform: rotate(14deg); }
+    30% { transform: rotate(-12deg); }
+    45% { transform: rotate(8deg); }
+    60% { transform: rotate(-5deg); }
+}
+
+.nbell-count {
+    position: absolute; top: -4px; right: -4px;
+    min-width: 20px; height: 20px; padding: 0 5px;
+    display: grid; place-items: center;
+    border-radius: 10px;
+    background: var(--danger); color: #fff;
+    font-size: .7rem; font-weight: 700;
+    border: 2px solid #fff;
+}
+
+.nbell-panel {
+    position: absolute; right: 0; top: calc(100% + 10px);
+    width: min(390px, calc(100vw - 24px));
+    max-height: 70vh;
+    display: flex; flex-direction: column;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 24px 60px rgba(30, 42, 23, .18);
+    z-index: 60;
+    overflow: hidden;
+    animation: nbell-in .18s ease-out;
+}
+@keyframes nbell-in { from { opacity: 0; transform: translateY(-6px); } }
+
+.nbell-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line);
+}
+.nbell-head strong { font-family: "Marcellus", serif; font-weight: 400; font-size: 1.1rem; }
+.nbell-head button, .nbell-permission {
+    border: 0; background: none; color: var(--olive); font-size: .82rem; font-weight: 600;
+}
+.nbell-permission {
+    margin: 10px 12px 0; padding: 9px 12px;
+    background: var(--olive-tint); border-radius: 10px; text-align: left;
+}
+
+.nbell-list { list-style: none; margin: 0; padding: 6px; overflow-y: auto; }
+.nbell-empty { padding: 28px 18px; color: var(--muted); text-align: center; font-size: .9rem; }
+
+.nbell-item { display: flex; align-items: flex-start; border-radius: 12px; }
+.nbell-item:hover { background: var(--chaux); }
+.nbell-item.new { background: #f6f8ef; }
+
+.nbell-main {
+    flex: 1; display: flex; gap: 12px; text-align: left;
+    padding: 10px; border: 0; background: none; color: inherit;
+}
+.nbell-icon {
+    flex: none; width: 34px; height: 34px; border-radius: 50%;
+    display: grid; place-items: center; font-size: .85rem;
+}
+.tone-ok .nbell-icon { background: var(--olive-tint); color: var(--olive); }
+.tone-warn .nbell-icon { background: #fbf0d6; color: #8a6514; }
+.tone-danger .nbell-icon { background: #f7e1dc; color: var(--danger); }
+.tone-info .nbell-icon { background: #e1ebf3; color: var(--sky); }
+.tone-gold .nbell-icon { background: #f8efd2; color: var(--gold); }
+
+.nbell-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.nbell-text strong { font-size: .88rem; }
+.nbell-text span { font-size: .84rem; color: var(--ink); overflow-wrap: anywhere; }
+.nbell-text small { font-size: .74rem; color: var(--muted); }
+
+.nbell-del {
+    flex: none; margin: 8px 6px 0 0; width: 26px; height: 26px;
+    border: 0; border-radius: 50%; background: none; color: var(--muted);
+    opacity: 0; transition: opacity .15s;
+}
+.nbell-item:hover .nbell-del, .nbell-del:focus-visible { opacity: 1; }
+.nbell-del:hover { background: #f1ece4; color: var(--danger); }
+
+@media (prefers-reduced-motion: reduce) {
+    .nbell-btn.has svg, .nbell-panel { animation: none; }
+}

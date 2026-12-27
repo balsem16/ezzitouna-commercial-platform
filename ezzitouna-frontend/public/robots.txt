@@ -1,0 +1,26 @@
+# Pages publiques de la boutique : indexables.
+# Administration, comptes et pages techniques : non indexées.
+User-agent: *
+Disallow: /dashboard
+Disallow: /orders
+Disallow: /products
+Disallow: /categories
+Disallow: /stock
+Disallow: /achats
+Disallow: /retours
+Disallow: /insights
+Disallow: /messages
+Disallow: /avis
+Disallow: /coupons
+Disallow: /couriers
+Disallow: /customization
+Disallow: /account
+Disallow: /superadmin
+Disallow: /audit
+Disallow: /login
+Disallow: /livreur
+Disallow: /compte
+Disallow: /checkout
+Disallow: /cart
+Disallow: /reset-password
+Disallow: /forgot-password

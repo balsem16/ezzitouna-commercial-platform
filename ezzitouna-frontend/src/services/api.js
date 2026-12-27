@@ -1,19 +1,3 @@
-import axios from "axios";
-
-const api = axios.create({
-    baseURL: "http://localhost:8081",
-});
-
-api.interceptors.request.use((config) => {
-
-    const token = localStorage.getItem("token");
-
-    if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
-    }
-
-    return config;
-
-});
-
-export default api;
+// Ancien client HTTP : on réutilise le client principal
+// (même URL, même token, même gestion des erreurs).
+export { default } from "../api/axios";

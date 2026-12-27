@@ -1,0 +1,16 @@
+.cr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+.cr-card { padding: 20px; display: grid; gap: 14px; }
+.cr-card.off { opacity: .65; }
+.cr-card header { display: flex; align-items: center; gap: 12px; }
+.cr-card h2 { font-size: 1.25rem; margin: 0; }
+.cr-card header small { color: var(--muted); }
+.cr-avatar { width: 46px; height: 46px; border-radius: var(--arch); background: var(--olive-night); color: var(--gold-light); display: grid; place-items: center; font-size: 1.2rem; flex: none; }
+.cr-off { margin-left: auto; font-size: .75rem; font-weight: 700; color: var(--muted); background: #eeebe0; padding: 2px 10px; border-radius: 999px; }
+.cr-stats { display: flex; gap: 28px; margin: 0; }
+.cr-stats dt { font-family: var(--font-display); font-weight: 400; font-size: 1.8rem; color: var(--olive); line-height: 1; }
+.cr-stats dd { margin: 2px 0 0; font-size: .8rem; color: var(--muted); }
+.cr-link { display: flex; align-items: center; gap: 6px; background: var(--lin); border-radius: 10px; padding: 6px 6px 6px 12px; }
+.cr-link code { flex: 1; font-size: .75rem; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cr-link button { border: 0; background: #fff; border-radius: 8px; width: 32px; height: 32px; color: var(--olive); }
+.cr-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.cr-card, .cr-card > *, .cr-link code { min-width: 0; }

@@ -1,0 +1,29 @@
+.rt-section { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 16px; display: grid; gap: 10px; }
+.rt-section h4 { font-size: 1.15rem; margin: 0; display: flex; align-items: center; gap: 8px; }
+.rt-section h4 svg { color: var(--olive); font-size: .9rem; }
+.rt-item { background: var(--lin); border-radius: 12px; padding: 12px 14px; display: grid; gap: 4px; }
+.rt-item-head { display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap; }
+.rt-item small { color: var(--muted); font-size: .78rem; }
+.rt-lines, .rt-result, .rt-note { margin: 0; font-size: .9rem; }
+.rt-result { font-weight: 700; color: var(--olive-night); }
+.rt-note { font-style: italic; color: var(--muted); }
+.rt-badge { font-size: .74rem; font-weight: 700; border-radius: 999px; padding: 2px 10px; }
+.rt-badge.wait { background: #fff3cd; color: #856404; }
+.rt-badge.ok { background: #cfe2ff; color: #084298; }
+.rt-badge.no { background: #f8d7da; color: #842029; }
+.rt-badge.done { background: var(--olive-tint); color: var(--olive-night); }
+.rt-cta { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.rt-cta p, .rt-muted { margin: 0; font-size: .9rem; color: var(--muted); }
+.rt-done { margin: 0; background: var(--olive-tint); color: var(--olive-night); border-radius: 10px; padding: 10px 14px; font-weight: 600; }
+.rt-form { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: grid; gap: 8px; background: #fff; }
+.rt-step { margin: 6px 0 0; font-weight: 700; font-size: .9rem; }
+.rt-product { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.rt-product span { display: grid; }
+.rt-product small { color: var(--muted); font-size: .78rem; }
+.rt-product select { width: 80px; flex: none; }
+.rt-reasons { display: flex; flex-wrap: wrap; gap: 6px; }
+.rt-reasons button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 12px; font-size: .84rem; }
+.rt-reasons button.active { background: var(--olive-night); border-color: var(--olive-night); color: #fff; }
+.rt-error { margin: 0; color: var(--danger); font-size: .86rem; }
+.rt-actions { display: flex; gap: 8px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
+.rt-actions span { margin-right: auto; font-size: .9rem; }

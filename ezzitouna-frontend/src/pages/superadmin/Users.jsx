@@ -79,8 +79,6 @@ function Users() {
                 }
             });
 
-            console.log("USERS :", res.data);
-
             setUsers(res.data);
 
         } catch (error) {
@@ -98,11 +96,6 @@ function Users() {
     // USE EFFECT
     // =========================
 
-    useEffect(() => {
-
-        loadUsers();
-
-    }, []);
 
 
     // =========================
@@ -417,6 +410,12 @@ function Users() {
     // =========================
     // RETURN
     // =========================
+
+    // Chargement initial, lancé juste après le premier affichage
+    useEffect(() => {
+        const timer = setTimeout(() => { loadUsers(); }, 0);
+        return () => clearTimeout(timer);
+    }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
     return (
 

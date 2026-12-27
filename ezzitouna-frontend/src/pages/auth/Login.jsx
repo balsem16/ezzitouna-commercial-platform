@@ -1,206 +1,146 @@
-import {useState} from "react";
-import {useNavigate} from "react-router-dom";
+import { useState } from "react";
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { FaEye, FaEyeSlash } from "react-icons/fa";
 import api from "../../api/axios";
+import AuthService from "../../services/AuthService";
+import Brand, { OliveLeaf } from "../../components/Brand";
 import "./Login.css";
 
-import {
-FaEnvelope,
-FaLock,
-FaEye,
-FaEyeSlash
-} from "react-icons/fa";
+
+function Login() {
+
+    const navigate = useNavigate();
+    const location = useLocation();
+    const [params] = useSearchParams();
+
+    // Page demandée avant la redirection vers le login
+    const from = location.state?.from?.pathname || "/dashboard";
+    const expired = params.get("expired") === "1";
+
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+    const [show, setShow] = useState(false);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
 
 
-function Login(){
+    const handleLogin = async (e) => {
 
-const navigate = useNavigate();
+        e.preventDefault();
 
-const [email,setEmail]=useState("");
-const [password,setPassword]=useState("");
+        try {
 
-const [show,setShow]=useState(false);
-const [loading,setLoading]=useState(false);
-const [error,setError]=useState("");
+            setLoading(true);
+            setError("");
 
+            const response = await api.post("/auth/login", {
+                email: email.trim(),
+                password
+            });
 
+            localStorage.setItem("token", response.data.data);
 
-const handleLogin=async(e)=>{
+            navigate(from, { replace: true });
 
-e.preventDefault();
+        } catch (err) {
 
-setLoading(true);
-setError("");
+            setError(
+                err.response?.data?.message ||
+                (err.response
+                    ? "Email ou mot de passe incorrect."
+                    : "Le serveur ne répond pas. Vérifiez que le backend est démarré.")
+            );
 
-try{
+        } finally {
 
-
-const response =
-await api.post("/auth/login",
-{
-email,
-password
-});
-
-
-localStorage.setItem(
-"token",
-response.data.data
-);
+            setLoading(false);
+        }
+    };
 
 
-navigate("/dashboard");
+    // Déjà connecté -> tableau de bord
+    if (AuthService.isAuthenticated()) {
+        return <Navigate to="/dashboard" replace />;
+    }
 
 
+    return (
+
+        <div className="login">
+
+            <div className="login-art" aria-hidden="true">
+                <div className="login-arch">
+                    <OliveLeaf size={150} />
+                </div>
+                <p className="login-quote" lang="ar">الزيتونة</p>
+            </div>
+
+            <div className="login-panel">
+
+                <div className="login-box">
+
+                    <Brand />
+
+                    <h1>Espace administration</h1>
+                    <p className="login-sub">Connectez-vous pour gérer les commandes, le catalogue et le stock.</p>
+
+                    {expired && !error && (
+                        <div className="alert alert-warning">Votre session a expiré. Reconnectez-vous pour continuer.</div>
+                    )}
+
+                    {error && <div className="alert alert-danger" role="alert">{error}</div>}
+
+                    <form onSubmit={handleLogin}>
+
+                        <label className="form-label" htmlFor="email">Email</label>
+                        <input
+                            id="email"
+                            type="email"
+                            className="form-control mb-3"
+                            autoComplete="username"
+                            value={email}
+                            onChange={e => setEmail(e.target.value)}
+                            required
+                            autoFocus
+                        />
+
+                        <div className="d-flex justify-content-between align-items-baseline">
+                            <label className="form-label" htmlFor="password">Mot de passe</label>
+                            <Link to="/forgot-password" className="login-forgot">Mot de passe oublié ?</Link>
+                        </div>
+                        <div className="login-pass mb-4">
+                            <input
+                                id="password"
+                                type={show ? "text" : "password"}
+                                className="form-control"
+                                autoComplete="current-password"
+                                value={password}
+                                onChange={e => setPassword(e.target.value)}
+                                required
+                            />
+                            <button
+                                type="button"
+                                onClick={() => setShow(s => !s)}
+                                aria-label={show ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+                            >
+                                {show ? <FaEyeSlash /> : <FaEye />}
+                            </button>
+                        </div>
+
+                        <button className="btn btn-success w-100 login-submit" disabled={loading}>
+                            {loading ? "Connexion…" : "Se connecter"}
+                        </button>
+
+                    </form>
+
+                    <Link to="/home" className="login-back">Retour à la boutique</Link>
+
+                </div>
+
+            </div>
+
+        </div>
+    );
 }
-catch(err){
-
-setError(
-err.response?.data?.message ||
-"Invalid credentials"
-);
-
-
-}
-finally{
-
-setLoading(false);
-
-}
-
-
-};
-
-
-
-return(
-
-<div className="login-page">
-
-
-<div className="login-card">
-
-
-<div className="logo-circle">
-
-EC
-
-</div>
-
-
-<h2 className="text-center mt-3">
-
-Admin Login
-
-</h2>
-
-
-
-{
-error &&
-<div className="alert alert-danger">
-
-{error}
-
-</div>
-}
-
-
-
-<form onSubmit={handleLogin}>
-
-
-<div className="input-box">
-
-<FaEnvelope/>
-
-<input
-type="email"
-placeholder="Email"
-value={email}
-onChange={
-e=>setEmail(e.target.value)
-}
-/>
-
-
-</div>
-
-
-
-<div className="input-box">
-
-
-<FaLock/>
-
-
-<input
-
-type={
-show?
-"text":
-"password"
-}
-
-placeholder="Password"
-
-value={password}
-
-onChange={
-e=>setPassword(e.target.value)
-}
-
-/>
-
-
-{
-show?
-<FaEyeSlash
-onClick={()=>setShow(false)}
-/>
-:
-<FaEye
-onClick={()=>setShow(true)}
-/>
-
-}
-
-
-
-</div>
-
-
-
-<button
-disabled={loading}
-className="login-btn"
->
-
-
-{
-loading?
-"Loading..."
-:
-"Login"
-}
-
-
-</button>
-
-
-
-</form>
-
-
-</div>
-
-
-</div>
-
-
-)
-
-
-}
-
 
 export default Login;

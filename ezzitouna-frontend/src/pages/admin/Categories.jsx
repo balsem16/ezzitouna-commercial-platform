@@ -15,9 +15,6 @@ function Categories() {
     // =========================
     // LOAD CATEGORIES
     // =========================
-    useEffect(() => {
-        loadCategories();
-    }, []);
 
     const loadCategories = async () => {
         try {
@@ -184,6 +181,12 @@ function Categories() {
         });
     };
 
+    // Chargement initial, lancé juste après le premier affichage
+    useEffect(() => {
+        const timer = setTimeout(() => { loadCategories(); }, 0);
+        return () => clearTimeout(timer);
+    }, []);
+
     return (
 
         <div>
@@ -194,13 +197,13 @@ function Categories() {
 
             <div className="d-flex justify-content-between align-items-center mb-4">
 
-                <h2>Categories</h2>
+                <h2>Catégories</h2>
 
                 <button
                     className="btn btn-success"
                     onClick={openAddModal}
                 >
-                    Add Category
+                    Ajouter une catégorie
                 </button>
 
             </div>
@@ -261,7 +264,7 @@ function Categories() {
                                                 openEditModal(category)
                                             }
                                         >
-                                            Edit
+                                            Modifier
                                         </button>
 
                                         <button
@@ -270,7 +273,7 @@ function Categories() {
                                                 deleteCategory(category.id)
                                             }
                                         >
-                                            Delete
+                                            Supprimer
                                         </button>
 
                                     </td>
@@ -399,7 +402,7 @@ function Categories() {
                                     className="btn btn-secondary"
                                     onClick={closeModal}
                                 >
-                                    Cancel
+                                    Annuler
                                 </button>
 
                                 <button

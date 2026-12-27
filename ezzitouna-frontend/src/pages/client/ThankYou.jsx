@@ -1,12 +1,22 @@
 import { Link, useLocation } from "react-router-dom";
 import api from "../../api/axios";
 import "./ThankYou.css";
+import { exportOrderPdf } from "../../utils/pdf";
 
 
 function ThankYou() {
 
 
-    const { state } = useLocation();
+    const location = useLocation();
+
+    // Si la page est rafraîchie, on relit la dernière confirmation
+    const state = location.state || (() => {
+        try {
+            return JSON.parse(sessionStorage.getItem("ezzitouna_last_order"));
+        } catch {
+            return null;
+        }
+    })();
 
 
 
@@ -139,16 +149,31 @@ Votre commande a été enregistrée avec succès.
 <div className="order-number">
 
 
-Commande N°
+Référence de commande
 
 <strong>
 
-#{state.orderNumber}
+{state.reference || `#${state.orderNumber}`}
 
 </strong>
 
 
 </div>
+
+
+<p className="track-hint">
+
+Conservez cette référence : avec votre numéro de téléphone, elle vous permet de{" "}
+
+<Link
+to={`/suivi-commande?ref=${encodeURIComponent(state.reference || "")}`}
+>
+suivre votre commande
+</Link>.
+
+Nous vous appellerons pour confirmer la livraison.
+
+</p>
 
 
 
@@ -265,6 +290,7 @@ Adresse :
 {" "}
 
 {state.customer.adresseLivraison}
+{state.customer.ville ? `, ${state.customer.ville}` : ""}
 
 </p>
 
@@ -430,7 +456,7 @@ Sous-total
 <strong>
 
 {
-state.subtotal.toFixed(3)
+Number(state.subtotal || 0).toFixed(3)
 }
 
  DT
@@ -445,6 +471,13 @@ state.subtotal.toFixed(3)
 
 
 
+{state.discount > 0 && (
+<div>
+<span>Remise{state.couponCode ? ` (${state.couponCode})` : ""}</span>
+<strong>-{Number(state.discount).toFixed(3)} DT</strong>
+</div>
+)}
+
 <div>
 
 
@@ -456,7 +489,7 @@ Livraison
 <strong>
 
 {
-state.shipping.toFixed(3)
+Number(state.shipping || 0).toFixed(3)
 }
 
  DT
@@ -490,7 +523,7 @@ Total
 <strong>
 
 {
-state.total.toFixed(3)
+Number(state.total || 0).toFixed(3)
 }
 
  DT
@@ -516,6 +549,34 @@ state.total.toFixed(3)
 
 <div className="thank-actions">
 
+<button
+type="button"
+className="btn btn-outline-success"
+onClick={() => exportOrderPdf({
+    reference: state.reference,
+    id: state.orderNumber,
+    ...(state.customer || {}),
+    dateCommande: state.date || new Date().toISOString(),
+    status: "EN_ATTENTE",
+    items: (state.products || []).map(p => ({
+        productName: p.name,
+        quantity: p.quantity,
+        unitPrice: p.price,
+        lineTotal: Number(p.price || 0) * Number(p.quantity || 0)
+    })),
+    subtotal: state.subtotal,
+    shippingFee: state.shipping,
+    discount: state.discount || 0,
+    couponCode: state.couponCode,
+    total: state.total
+})}
+>
+
+Télécharger le bon (PDF)
+
+</button>
+
+
 
 <Link
 
@@ -536,13 +597,13 @@ Continuer mes achats
 
 <Link
 
-to="/home"
+to={`/suivi-commande?ref=${encodeURIComponent(state.reference || "")}`}
 
 className="btn btn-success"
 
 >
 
-Retour à l'accueil
+Suivre ma commande
 
 </Link>
 

@@ -1,168 +1,101 @@
-import { Link, NavLink } from "react-router-dom";
-import { useCart } from "../context/CartContext";
 import { useEffect, useState } from "react";
-import api from "../api/axios";
-
-import {
-    FaHome,
-    FaBoxOpen,
-    FaTags,
-    FaShoppingCart,
-    FaUserShield
-} from "react-icons/fa";
-
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { FaBars, FaHeart, FaShoppingBag, FaTimes, FaUserCircle } from "react-icons/fa";
+import { useFavorites } from "../utils/favorites";
+import { useCart } from "../context/CartContext";
+import useCustomization from "../hooks/useCustomization";
+import { useCustomer } from "../services/CustomerAuth";
+import Brand from "./Brand";
 import "./Navbar.css";
+
+const LINKS = [
+    { to: "/home", label: "Accueil" },
+    { to: "/collection", label: "Collection" },
+    { to: "/nos-offres", label: "Offres" },
+    { to: "/suivi-commande", label: "Suivi" },
+    { to: "/contact", label: "Contact" }
+];
 
 function Navbar() {
 
     const { cartCount } = useCart();
+    const customization = useCustomization();
+    const customer = useCustomer();
+    const favoriteCount = useFavorites().length;
+    const location = useLocation();
 
-    const [customization, setCustomization] = useState({
-        primaryColor: "#198754",
-        logo: ""
-    });
+    const [open, setOpen] = useState(false);
+    const [scrolled, setScrolled] = useState(false);
+
+    // Ferme le menu mobile à chaque changement de page
+    const [lastPath, setLastPath] = useState(location.pathname);
+    if (lastPath !== location.pathname) {
+        setLastPath(location.pathname);
+        setOpen(false);
+    }
 
     useEffect(() => {
 
-        api.get("/customization/public")
-            .then((response) => {
+        const onScroll = () => setScrolled(window.scrollY > 8);
 
-                if (response.data) {
-                    setCustomization(response.data);
-                }
+        onScroll();
+        window.addEventListener("scroll", onScroll, { passive: true });
 
-            })
-            .catch(console.log);
+        return () => window.removeEventListener("scroll", onScroll);
 
     }, []);
 
     return (
 
-        <nav
-            className="navbar navbar-expand-lg sticky-top shadow navbar-custom"
-            style={{
-                background: `linear-gradient(90deg,
-                    ${customization.primaryColor},
-                    #14532d)`
-            }}
-        >
+        <header className={`ez-nav ${scrolled ? "scrolled" : ""}`}>
 
-            <div className="container">
+            <div className="ez-nav-inner">
 
-                <Link
-                    to="/home"
-                    className="navbar-brand d-flex align-items-center"
-                >
+                <Brand logo={customization.logo} />
 
-                    {customization.logo ? (
+                <nav className={`ez-nav-links ${open ? "open" : ""}`} aria-label="Navigation principale">
+                    {LINKS.map(link => (
+                        <NavLink key={link.to} to={link.to}>
+                            {link.label}
+                        </NavLink>
+                    ))}
+                    <Link to="/favoris" className="ez-nav-admin-mobile">Mes favoris</Link>
+                    <Link to={customer ? "/compte" : "/compte/connexion"} className="ez-nav-admin-mobile">{customer ? "Mon compte" : "Se connecter"}</Link>
+                </nav>
 
-                        <img
-                            src={`http://localhost:8081/customization/images/${customization.logo}`}
-                            alt="Logo"
-                            className="navbar-logo"
-                        />
+                <div className="ez-nav-actions">
 
-                    ) : (
+                    <Link to={customer ? "/compte" : "/compte/connexion"} className="ez-nav-admin" title={customer ? "Mon compte" : "Se connecter"}>
+                        <FaUserCircle />
+                        <span>{customer ? customer.prenom : "Mon compte"}</span>
+                    </Link>
 
-                        <span className="fs-3">🌿</span>
+                    <Link to="/favoris" className="ez-nav-fav" aria-label={`Favoris, ${favoriteCount} produit(s)`} title="Mes favoris">
+                        <FaHeart />
+                        {favoriteCount > 0 && <span className="ez-nav-fav-count">{favoriteCount}</span>}
+                    </Link>
 
-                    )}
+                    <Link to="/cart" className="ez-nav-cart" aria-label={`Panier, ${cartCount} article(s)`}>
+                        <FaShoppingBag />
+                        <span>Panier</span>
+                        {cartCount > 0 && <span className="ez-nav-count">{cartCount}</span>}
+                    </Link>
 
-                    <span className="ms-2 fw-bold">
-
-                        Ezzitouna Commercial
-
-                    </span>
-
-                </Link>
-
-                <button
-                    className="navbar-toggler"
-                    type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#navbarNav"
-                >
-                    <span className="navbar-toggler-icon"></span>
-                </button>
-
-                <div
-                    className="collapse navbar-collapse"
-                    id="navbarNav"
-                >
-
-                    <ul className="navbar-nav ms-auto align-items-lg-center">
-
-                        <li className="nav-item">
-                            <NavLink to="/home" className="nav-link">
-                                <FaHome className="me-2"/>
-                                Accueil
-                            </NavLink>
-                        </li>
-
-                        <li className="nav-item">
-                            <NavLink to="/collection" className="nav-link">
-                                <FaBoxOpen className="me-2"/>
-                                Collection
-                            </NavLink>
-                        </li>
-
-                        <li className="nav-item">
-                            <NavLink to="/nos-offres" className="nav-link">
-                                <FaTags className="me-2"/>
-                                Nos Offres
-                            </NavLink>
-                        </li>
-
-                        <li className="nav-item">
-
-                            <NavLink
-                                to="/cart"
-                                className="nav-link position-relative"
-                            >
-
-                                <FaShoppingCart className="me-2"/>
-
-                                Panier
-
-                                {cartCount > 0 && (
-
-                                    <span className="cart-badge">
-
-                                        {cartCount}
-
-                                    </span>
-
-                                )}
-
-                            </NavLink>
-
-                        </li>
-
-                        <li className="nav-item ms-lg-3">
-
-                            <NavLink
-                                to="/login"
-                                className="btn btn-warning fw-semibold"
-                            >
-
-                                <FaUserShield className="me-2"/>
-
-                                Espace Admin
-
-                            </NavLink>
-
-                        </li>
-
-                    </ul>
+                    <button
+                        className="ez-nav-burger"
+                        onClick={() => setOpen(o => !o)}
+                        aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
+                        aria-expanded={open}
+                    >
+                        {open ? <FaTimes /> : <FaBars />}
+                    </button>
 
                 </div>
 
             </div>
 
-        </nav>
-
+        </header>
     );
-
 }
 
 export default Navbar;
