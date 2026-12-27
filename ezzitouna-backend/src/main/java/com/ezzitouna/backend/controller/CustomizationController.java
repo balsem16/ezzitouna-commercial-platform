@@ -87,6 +87,15 @@ public class CustomizationController {
 
 
     // ==========================
+    // UPDATE SANS ID (configuration unique)
+    // ==========================
+    @PutMapping
+    public Customization updateCurrent(
+            @RequestBody Customization customization
+    ) {
+        return service.update(null, customization);
+    }
+    // ==========================
     // UPDATE
     // ==========================
 
@@ -147,6 +156,10 @@ public class CustomizationController {
                         .normalize()
                         .resolve(fileName)
                         .normalize();
+        // Interdit de sortir du dossier images (ex : ../../)
+        if (!imagePath.startsWith(Paths.get("images").toAbsolutePath().normalize())) {
+            return ResponseEntity.notFound().build();
+        }
 
         Resource resource =
                 new UrlResource(

@@ -28,9 +28,9 @@ public interface ProductRepository
     // =========================
 
     @Query("""
-            SELECT p.name, p.quantity
+            SELECT p.id, p.name, p.quantity
             FROM Product p
-            WHERE p.quantity <= 5
+            WHERE COALESCE(p.quantity, 0) <= 5
             ORDER BY p.quantity ASC
             """)
     List<Object[]> findLowStockProducts();

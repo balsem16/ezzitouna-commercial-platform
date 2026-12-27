@@ -27,6 +27,16 @@ public class ReviewController {
     }
 
     // ==========================================
+    // DERNIERS AVIS (public) : GET /reviews/latest?limit=6
+    // ==========================================
+    @GetMapping("/latest")
+    public List<java.util.Map<String, Object>> latest(
+            @RequestParam(defaultValue = "6") int limit,
+            @RequestParam(defaultValue = "4") int minRating
+    ) {
+        return reviewService.latest(limit, minRating);
+    }
+    // ==========================================
     // ADD REVIEW
     // ==========================================
     @PostMapping

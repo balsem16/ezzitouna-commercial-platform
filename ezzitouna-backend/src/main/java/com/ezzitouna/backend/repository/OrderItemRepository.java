@@ -16,12 +16,17 @@ public interface OrderItemRepository
 
 
 
+    // Produits les plus vendus (commandes annulées exclues)
+    // [productId, name, quantité vendue, chiffre]
     @Query("""
-        SELECT 
+        SELECT
+        oi.product.id,
         oi.product.name,
-        SUM(oi.quantity)
+        SUM(oi.quantity),
+        SUM(oi.quantity * COALESCE(oi.unitPrice, oi.product.price))
         FROM OrderItem oi
-        GROUP BY oi.product.name
+        WHERE UPPER(oi.order.status) <> 'ANNULEE'
+        GROUP BY oi.product.id, oi.product.name
         ORDER BY SUM(oi.quantity) DESC
     """)
     List<Object[]> findBestSellingProducts();

@@ -76,6 +76,35 @@ public class SecurityConfig {
                                 "/auth/**"
                         ).permitAll()
 
+                        // Documentation de l'API (Swagger)
+                        .requestMatchers(
+                                "/swagger-ui.html",
+                                "/swagger-ui/**",
+                                "/v3/api-docs/**"
+                        ).permitAll()
+
+                        // Page du livreur (lien secret)
+                        .requestMatchers(
+                                "/delivery/**"
+                        ).permitAll()
+
+                        // Alerte « Prévenez-moi » : dépôt public
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/stock-alerts"
+                        ).permitAll()
+
+                        // Retours clients : demande et suivi (référence + téléphone)
+                        .requestMatchers(HttpMethod.POST, "/returns").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/returns/track").permitAll()
+
+                        // Codes promo, livreurs : admin
+                        .requestMatchers(
+                                "/coupons/**",
+                                "/couriers/**",
+                                "/admin/**"
+                        ).hasAnyRole("ADMIN", "SUPER_ADMIN")
+
 
 
                         // PRODUCTS GET PUBLIC
@@ -148,17 +177,111 @@ public class SecurityConfig {
                         // PUBLIC REVIEWS
                         // =========================
 
+                        // Avis : lecture et dépôt publics, suppression admin
                         .requestMatchers(
+                                HttpMethod.GET,
                                 "/reviews/**"
                         ).permitAll()
+
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/reviews"
+                        ).permitAll()
+
+                        .requestMatchers(
+                                HttpMethod.DELETE,
+                                "/reviews/**"
+                        ).hasAnyRole("ADMIN", "SUPER_ADMIN")
+
+                        // Formulaire de contact public
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/contact"
+                        ).permitAll()
+
+                        .requestMatchers(
+                                "/contact/**",
+                                "/notifications/**"
+                        ).hasAnyRole("ADMIN", "SUPER_ADMIN")
+
+
+
+                        // =========================
+                        // IA : endpoints publics
+                        // =========================
+
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/ai/recommendations/**",
+                                "/ai/trending",
+                                "/ai/reviews/product/**"
+                        ).permitAll()
+
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/ai/recommendations/cart",
+                                "/ai/chat"
+                        ).permitAll()
+
+                        // Recherche intelligente (public)
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/ai/search"
+                        ).permitAll()
+
+                        // IA : analyses réservées aux admins
+                        .requestMatchers(
+                                "/ai/**"
+                        ).hasAnyRole(
+                                "ADMIN",
+                                "SUPER_ADMIN"
+                        )
 
 
 
                         // CREATE ORDER PUBLIC
                         .requestMatchers(
                                 HttpMethod.POST,
-                                "/orders"
+                                "/orders",
+                                "/orders/quote",
+                                "/orders/track/cancel"
                         ).permitAll()
+
+
+
+                        // ORDER TRACKING PUBLIC (référence + téléphone)
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/orders/track"
+                        ).permitAll()
+
+
+
+                        // DELETE ORDER : SUPER ADMIN ONLY
+                        .requestMatchers(
+                                HttpMethod.DELETE,
+                                "/orders/**"
+                        ).hasRole("SUPER_ADMIN")
+
+
+
+                        // ORDER ITEMS (lecture admin)
+                        .requestMatchers(
+                                "/order-items/**"
+                        ).hasAnyRole(
+                                "ADMIN",
+                                "SUPER_ADMIN"
+                        )
+
+
+
+                        // STOCK
+                        .requestMatchers(
+                                "/stock/**"
+                        ).hasAnyRole(
+                                "ADMIN",
+                                "SUPER_ADMIN"
+                        )
 
 
 
@@ -248,8 +371,18 @@ public class SecurityConfig {
 
 
 
-                        // EVERYTHING ELSE
-                        .anyRequest().authenticated()
+                        // Comptes clients
+                        .requestMatchers(
+                                "/customer/auth/**"
+                        ).permitAll()
+
+                        .requestMatchers(
+                                "/customer/**"
+                        ).hasRole("CLIENT")
+
+                        // TOUT LE RESTE : administrateurs seulement
+                        // (un client connecté n'a jamais accès à l'administration)
+                        .anyRequest().hasAnyRole("ADMIN", "SUPER_ADMIN")
 
                 )
 
@@ -274,6 +407,9 @@ public class SecurityConfig {
     // CORS CONFIGURATION
     // =====================================================
 
+    @org.springframework.beans.factory.annotation.Value("${app.cors.allowed-origins:http://localhost:5173,http://localhost:5174}")
+    private String allowedOrigins;
+
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
 
@@ -283,11 +419,13 @@ public class SecurityConfig {
 
 
 
+        // Adresses autorisées à appeler l'API (séparées par des virgules).
+        // En ligne : CORS_ORIGINS=https://ezzitouna.onrender.com
         configuration.setAllowedOrigins(
-                List.of(
-                        "http://localhost:5173",
-                        "http://localhost:5174"
-                )
+                java.util.Arrays.stream(allowedOrigins.split(","))
+                        .map(String::trim)
+                        .filter(o -> !o.isEmpty())
+                        .toList()
         );
 
 

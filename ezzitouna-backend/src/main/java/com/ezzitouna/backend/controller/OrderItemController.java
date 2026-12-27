@@ -6,9 +6,15 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * Lecture seule : les lignes de commande sont créées
+ * uniquement via POST /orders (prix et totaux calculés
+ * par le serveur). Les anciens endpoints POST/PUT/DELETE
+ * permettaient de modifier une commande sans recalculer
+ * son total : ils ont été retirés.
+ */
 @RestController
 @RequestMapping("/order-items")
-@CrossOrigin(origins = "http://localhost:5173")
 public class OrderItemController {
 
     private final OrderItemService service;
@@ -21,24 +27,5 @@ public class OrderItemController {
     @GetMapping
     public List<OrderItem> getAll() {
         return service.getAllOrderItems();
-    }
-
-
-    @PostMapping
-    public OrderItem add(@RequestBody OrderItem item) {
-        return service.save(item);
-    }
-
-
-    @PutMapping("/{id}")
-    public OrderItem update(@PathVariable Long id,
-                            @RequestBody OrderItem item) {
-        return service.update(id, item);
-    }
-
-
-    @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
-        service.delete(id);
     }
 }
