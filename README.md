@@ -51,8 +51,9 @@ Le volet data science suit la démarche **CRISP-DM**, documentée dans le [noteb
 
 Le projet est né pendant mon stage d'été. J'y ai développé la première version de la plateforme :
 
-- catalogue de produits, panier et passage de commande ;
-- back-office : produits, catégories, mouvements de stock, suivi des commandes ;
+- boutique en ligne : catalogue, collections, promotions, panier, passage de commande et avis clients ;
+- back-office : produits, catégories, mouvements de stock, suivi des commandes et tableau de bord ;
+- première version de la personnalisation de la boutique ;
 - comptes administrateur et super administrateur, journal d'activité ;
 - authentification sécurisée (Spring Security, JWT) ;
 - React, Java 17, Spring Boot, PostgreSQL, Git et GitHub.
@@ -61,9 +62,10 @@ Le projet est né pendant mon stage d'été. J'y ai développé la première ver
 
 À la fin du stage, j'ai continué à faire évoluer le projet de mon côté, en appliquant ce que j'étudie en cycle ingénieur Data Science et IA, et en ajoutant ce qui manquait pour un vrai usage :
 
+- **amélioration de l'existant** : corrections, refonte du design, tableau de bord et personnalisation du site enrichis ;
 - **IA et data science** : prévision des ventes, score de risque, segmentation RFM, analyse des avis, assistant en français et en darija, recherche intelligente, suggestions d'achat, avec une démarche CRISP-DM ;
-- **parcours client complet** : nouveau design, espace client, suivi et retours en ligne, favoris, codes promo ;
-- **gestion de l'entreprise** : achats fournisseurs, retours, livreurs, notifications, réponses par email, personnalisation du site ;
+- **parcours client complet** : espace client, suivi et retours en ligne, favoris, codes promo ;
+- **gestion de l'entreprise** : achats fournisseurs, retours, livreurs, notifications, réponses par email ;
 - **qualité** : tests automatisés, intégration continue, Docker.
 
 Le détail de chaque version est dans [CHANGEMENTS_COMMANDES.md](CHANGEMENTS_COMMANDES.md).
